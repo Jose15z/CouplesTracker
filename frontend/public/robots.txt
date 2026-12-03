@@ -3,4 +3,4 @@ Allow: /
 Disallow: /invite/
 Disallow: /reset-password
 
-Sitemap: https://culitostracker.vercel.app/sitemap.xml
+Sitemap: https://couplestracker.vercel.app/sitemap.xml

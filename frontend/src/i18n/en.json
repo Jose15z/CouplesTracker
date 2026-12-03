@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "CulitosTracker",
+    "name": "Couples Tracker",
     "tagline": "Her cycle, your relationship, and how you're both doing. One place."
   },
   "nav": {
@@ -56,31 +56,31 @@
   },
   "seo": {
     "home": {
-      "title": "CulitosTracker · Her cycle, your relationship, how you're both doing",
-      "description": "CulitosTracker tracks your partner's cycle with her consent, the relationship and how you're both doing, with daily advice and reminders. Free, on the web and as an app."
+      "title": "Couples Tracker · Her cycle, your relationship, how you're both doing",
+      "description": "Couples Tracker tracks your partner's cycle with her consent, the relationship and how you're both doing, with daily advice and reminders. Free, on the web and as an app."
     },
     "register": {
-      "title": "Create account · CulitosTracker",
-      "description": "Create your free CulitosTracker account: cycle, relationship, check-ins for both of you, agenda and daily advice."
+      "title": "Create account · Couples Tracker",
+      "description": "Create your free Couples Tracker account: cycle, relationship, check-ins for both of you, agenda and daily advice."
     },
     "login": {
-      "title": "Sign in · CulitosTracker"
+      "title": "Sign in · Couples Tracker"
     },
     "forgot": {
-      "title": "Recover password · CulitosTracker"
+      "title": "Recover password · Couples Tracker"
     },
     "reset": {
-      "title": "New password · CulitosTracker"
+      "title": "New password · Couples Tracker"
     },
     "privacy": {
-      "title": "Privacy & consent · CulitosTracker",
-      "description": "How CulitosTracker handles sensitive data: consent, check-ins, observations, estimates and who can see what."
+      "title": "Privacy & consent · Couples Tracker",
+      "description": "How Couples Tracker handles sensitive data: consent, check-ins, observations, estimates and who can see what."
     },
     "invite": {
-      "title": "Invitation · CulitosTracker"
+      "title": "Invitation · Couples Tracker"
     },
     "notFound": {
-      "title": "Page not found · CulitosTracker"
+      "title": "Page not found · Couples Tracker"
     }
   },
   "landing": {
@@ -124,7 +124,7 @@
     "registerLink": "Sign up",
     "loginLink": "Log in",
     "loggingIn": "Logging in…",
-    "demoHint": "Demo: demo@culitostracker.local / demo1234",
+    "demoHint": "Demo: demo@couplestracker.local / demo1234",
     "forgotLink": "Forgot your password?",
     "forgotTitle": "Recover password",
     "forgotIntro": "Enter your account email and we'll send you a link to create a new password.",
@@ -910,7 +910,7 @@
     "pickPartner": "Choose whose calendar to view"
   },
   "leaderboard": {
-    "title": "Culitos Leaderboard",
+    "title": "Leaderboard",
     "subtitle": "Optional, anonymous conquest ranking. Only your alias and your number are shown.",
     "window": {
       "GLOBAL": "All time",
@@ -1021,7 +1021,7 @@
   "privacy": {
     "backHome": "Home",
     "title": "Privacy & consent",
-    "intro": "CulitosTracker stores sensitive information: menstrual cycles, emotions and relationship data. These are the rules it runs on.",
+    "intro": "Couples Tracker stores sensitive information: menstrual cycles, emotions and relationship data. These are the rules it runs on.",
     "sections": {
       "consent": {
         "title": "Consent",

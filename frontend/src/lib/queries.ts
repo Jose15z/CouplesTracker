@@ -568,7 +568,7 @@ export function useExportData() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'culitostracker-export.json'
+      a.download = 'couplestracker-export.json'
       a.click()
       URL.revokeObjectURL(url)
     },

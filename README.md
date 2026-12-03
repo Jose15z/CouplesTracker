@@ -1,4 +1,4 @@
-# 🍑 CulitosTracker
+# Couples Tracker
 
 Aplicación web para llevar, con consentimiento, el seguimiento del ciclo menstrual de tu pareja (o parejas), las fechas importantes de la relación, check-ins emocionales de ambos y sugerencias diarias según el contexto. Incluye agenda de citas, registro privado de encuentros con sistema de XP (con bonus para relaciones exclusivas y fieles), y un leaderboard opcional y anónimo para solteros.
 
@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Usuario demo: `demo@culitostracker.local` / `demo1234` (también `laura@culitostracker.local` con la misma contraseña, para ver el lado de la cuenta vinculada).
+Usuario demo: `demo@couplestracker.local` / `demo1234` (también `laura@couplestracker.local` con la misma contraseña, para ver el lado de la cuenta vinculada).
 
 ## Variables de entorno
 
@@ -89,7 +89,7 @@ Los tests de integración levantan un Postgres real y cubren, entre otros: IDOR 
 ## Estructura del proyecto
 
 ```
-backend/src/main/java/com/culitostracker/
+backend/src/main/java/com/couplestracker/
 ├── domain/model      # Entidades y enums
 ├── domain/service    # Lógica pura: predicción de ciclo, motor de consejos,
 │                     # reglas de relación, duración/aniversarios

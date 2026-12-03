@@ -1,4 +1,4 @@
-# CulitosTracker — Arquitectura y decisiones de diseño
+# Couples Tracker — Arquitectura y decisiones de diseño
 
 Documento de trabajo. Cubre la estructura del repositorio, el modelo de dominio, el esquema de base de datos, las reglas de negocio, el modelo de privacidad, la API, los servicios de consejo y leaderboard, y el plan de implementación.
 
@@ -19,7 +19,7 @@ Monorepo con dos aplicaciones independientes. El contrato entre ambas es la API 
 ### Backend: paquetes
 
 ```
-com.culitostracker
+com.couplestracker
 ├── domain/            # Entidades JPA, enums y servicios de dominio puros
 │   ├── model/         #   (sin dependencias de Spring Web ni de la capa API)
 │   └── service/       #   CyclePredictionService, RelationshipAdviceEngine,

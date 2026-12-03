@@ -46,7 +46,7 @@ function useSectionTitle() {
   const section = SECTION_TITLES.find(
     ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
-  usePageMeta({ title: section ? `${t(section[1])} · CulitosTracker` : 'CulitosTracker' })
+  usePageMeta({ title: section ? `${t(section[1])} · Couples Tracker` : 'Couples Tracker' })
 }
 
 function SideLink({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
@@ -152,7 +152,7 @@ export function AppShell() {
         <NavLink to="/dashboard" className="mb-6 flex items-center gap-2 px-2.5">
           <span className="text-[18px] leading-none" aria-hidden="true">🍑</span>
           <span className="font-display text-[15px] font-semibold tracking-tight text-ink">
-            CulitosTracker
+            Couples Tracker
           </span>
         </NavLink>
 
@@ -211,7 +211,7 @@ export function AppShell() {
         <NavLink to="/dashboard" className="flex items-center gap-1.5">
           <span className="text-[17px] leading-none" aria-hidden="true">🍑</span>
           <span className="font-display text-[15px] font-semibold tracking-tight text-ink">
-            CulitosTracker
+            Couples Tracker
           </span>
         </NavLink>
         <NavLink

@@ -11,10 +11,10 @@
     <relativePath/>
   </parent>
 
-  <groupId>com.culitostracker</groupId>
-  <artifactId>culitostracker-backend</artifactId>
+  <groupId>com.couplestracker</groupId>
+  <artifactId>couplestracker-backend</artifactId>
   <version>0.1.0</version>
-  <name>CulitosTracker Backend</name>
+  <name>Couples Tracker Backend</name>
 
   <properties>
     <java.version>21</java.version>

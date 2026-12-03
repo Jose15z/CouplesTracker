@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "CulitosTracker",
+    "name": "Couples Tracker",
     "tagline": "El ciclo, la relación y cómo están los dos. En un solo lugar."
   },
   "nav": {
@@ -56,31 +56,31 @@
   },
   "seo": {
     "home": {
-      "title": "CulitosTracker · Ciclo, relación y cómo están los dos",
-      "description": "CulitosTracker registra el ciclo de tu pareja con su consentimiento, la relación y cómo están los dos, con consejos diarios y recordatorios. Gratis, en la web y como app."
+      "title": "Couples Tracker · Ciclo, relación y cómo están los dos",
+      "description": "Couples Tracker registra el ciclo de tu pareja con su consentimiento, la relación y cómo están los dos, con consejos diarios y recordatorios. Gratis, en la web y como app."
     },
     "register": {
-      "title": "Crear cuenta · CulitosTracker",
-      "description": "Crea tu cuenta gratis en CulitosTracker: ciclo, relación, check-ins de los dos, agenda y consejos diarios."
+      "title": "Crear cuenta · Couples Tracker",
+      "description": "Crea tu cuenta gratis en Couples Tracker: ciclo, relación, check-ins de los dos, agenda y consejos diarios."
     },
     "login": {
-      "title": "Iniciar sesión · CulitosTracker"
+      "title": "Iniciar sesión · Couples Tracker"
     },
     "forgot": {
-      "title": "Recuperar contraseña · CulitosTracker"
+      "title": "Recuperar contraseña · Couples Tracker"
     },
     "reset": {
-      "title": "Nueva contraseña · CulitosTracker"
+      "title": "Nueva contraseña · Couples Tracker"
     },
     "privacy": {
-      "title": "Privacidad y consentimiento · CulitosTracker",
-      "description": "Cómo trata CulitosTracker los datos sensibles: consentimiento, check-ins, observaciones, estimaciones y quién puede ver qué."
+      "title": "Privacidad y consentimiento · Couples Tracker",
+      "description": "Cómo trata Couples Tracker los datos sensibles: consentimiento, check-ins, observaciones, estimaciones y quién puede ver qué."
     },
     "invite": {
-      "title": "Invitación · CulitosTracker"
+      "title": "Invitación · Couples Tracker"
     },
     "notFound": {
-      "title": "Página no encontrada · CulitosTracker"
+      "title": "Página no encontrada · Couples Tracker"
     }
   },
   "landing": {
@@ -124,7 +124,7 @@
     "registerLink": "Regístrate",
     "loginLink": "Entra",
     "loggingIn": "Entrando…",
-    "demoHint": "Demo: demo@culitostracker.local / demo1234",
+    "demoHint": "Demo: demo@couplestracker.local / demo1234",
     "forgotLink": "¿Olvidaste tu contraseña?",
     "forgotTitle": "Recuperar contraseña",
     "forgotIntro": "Escribe el email de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.",
@@ -910,7 +910,7 @@
     "pickPartner": "Elige de quién quieres ver el calendario"
   },
   "leaderboard": {
-    "title": "Culitos Leaderboard",
+    "title": "Leaderboard",
     "subtitle": "Ranking opcional y anónimo de conquistas. Solo se muestra tu alias y tu número.",
     "window": {
       "GLOBAL": "Histórico",
@@ -1021,7 +1021,7 @@
   "privacy": {
     "backHome": "Inicio",
     "title": "Privacidad y consentimiento",
-    "intro": "CulitosTracker guarda información sensible: ciclos menstruales, emociones y datos de relaciones. Estas son las reglas con las que funciona.",
+    "intro": "Couples Tracker guarda información sensible: ciclos menstruales, emociones y datos de relaciones. Estas son las reglas con las que funciona.",
     "sections": {
       "consent": {
         "title": "Consentimiento",

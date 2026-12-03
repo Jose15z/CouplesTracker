@@ -16,8 +16,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'CulitosTracker',
-        short_name: 'Culitos',
+        name: 'Couples Tracker',
+        short_name: 'Couples',
         description: 'Ciclo, relación y cómo están los dos. En un solo lugar.',
         lang: 'es',
         start_url: '/dashboard',

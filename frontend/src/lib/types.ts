@@ -1,4 +1,4 @@
-// Mirrors the backend DTOs (see backend/src/main/java/com/culitostracker/api/dto).
+// Mirrors the backend DTOs (see backend/src/main/java/com/couplestracker/api/dto).
 
 export type RelationshipType =
   | 'CASUAL'

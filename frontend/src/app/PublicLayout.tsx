@@ -7,7 +7,7 @@ export function PublicHeader() {
     <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
       <Link to="/" className="flex items-center gap-2">
         <span className="text-[20px]" aria-hidden="true">🍑</span>
-        <span className="font-display text-[16px] font-semibold text-ink">CulitosTracker</span>
+        <span className="font-display text-[16px] font-semibold text-ink">Couples Tracker</span>
       </Link>
       <LanguageToggle />
     </header>

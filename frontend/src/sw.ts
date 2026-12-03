@@ -27,7 +27,7 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data?.text() }
   }
   event.waitUntil(
-    self.registration.showNotification(payload.title ?? 'CulitosTracker', {
+    self.registration.showNotification(payload.title ?? 'Couples Tracker', {
       body: payload.body,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-export const SITE_URL = 'https://culitostracker.vercel.app'
+export const SITE_URL = 'https://couplestracker.vercel.app'
 
 type PageMeta = {
   /** Full document title; the brand suffix is the caller's choice. */

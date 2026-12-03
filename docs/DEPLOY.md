@@ -1,10 +1,10 @@
-# Despliegue de CulitosTracker (estado actual)
+# Despliegue de Couples Tracker (estado actual)
 
-Producción a coste cero. URL pública: **https://culitostracker.vercel.app**
+Producción a coste cero. URL pública: **https://couplestracker.vercel.app**
 
 | Pieza | Servicio | Detalle |
 |---|---|---|
-| Frontend | Vercel (Hobby) | Proyecto `culitostracker`, deploy automático al hacer push a `main` |
+| Frontend | Vercel (Hobby) | Proyecto `couplestracker`, deploy automático al hacer push a `main`; el dominio antiguo `culitostracker.vercel.app` redirige al nuevo |
 | Backend | Northflank (Developer Sandbox) | Servicio `backend`, US-Central, `https://p01--backend--7qf5k72l5sbm.code.run` |
 | PostgreSQL | Northflank addon | `postgres` (v17, 512 MB RAM, 6 GB NVMe, TLS, solo red privada) |
 | Respaldo BD | Aiven free (`pg-16f8e05d`) | Sin uso actualmente; su plan free se apaga con inactividad |
@@ -13,7 +13,7 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
 
 ## Northflank (backend + BD)
 
-- Proyecto `culitostracker` en `Jose15z's Team`, región US-Central (única gratuita junto a Europe-West).
+- Proyecto `culitostracker` (identificador interno del nombre anterior; Northflank no permite renombrar proyectos) en `Jose15z's Team`, región US-Central (única gratuita junto a Europe-West).
 - El plan Sandbox exige una tarjeta **solo para verificación**: su FAQ dice textualmente "No — when you enter a card we only verify the card". Cero facturas mientras se usen los recursos gratuitos (2 servicios, 1 addon).
 - Servicio `backend`: build tipo Dockerfile con contexto `/backend` y Dockerfile `/backend/Dockerfile`, rama `main`, puerto público 8080 (HTTP). Aunque el repo entró como *repo público por URL*, el CI de Northflank **sí detecta los pushes a `main` y redeploya solo** (sondea el repo; tarda unos minutos en verlos). El botón *Rebuild* queda para forzarlo.
 - Credenciales de BD: el secret group `db-credentials` está vinculado al addon y las inyecta con alias `DB_URL` (JDBC), `DB_USER`, `DB_PASSWORD`, `DB_NAME`. Nadie las copia a mano; se revocan al desvincular.
@@ -25,7 +25,7 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
   MALLOC_ARENA_MAX=2
   SERVER_TOMCAT_THREADS_MAX=8
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=2
-  CORS_ALLOWED_ORIGINS=https://culitostracker.vercel.app,https://culitostracker-jose15zs-projects.vercel.app
+  CORS_ALLOWED_ORIGINS=https://couplestracker.vercel.app,https://couplestracker-jose15zs-projects.vercel.app
   JWT_SECRET=(secreto, generado con openssl rand -base64 48)
   APP_SECURITY_BCRYPT_STRENGTH=10
   ```
@@ -43,7 +43,7 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
 
 ## Vercel (frontend)
 
-- Proyecto `culitostracker` enlazado a `Jose15z/CT` con *Root Directory* `frontend` (framework Vite autodetectado; `frontend/vercel.json` aporta rewrite de SPA y caché de assets).
+- Proyecto `couplestracker` enlazado a `Jose15z/CouplesTracker` con *Root Directory* `frontend` (framework Vite autodetectado; `frontend/vercel.json` aporta rewrite de SPA y caché de assets).
 - Variable `VITE_API_URL=https://p01--backend--7qf5k72l5sbm.code.run` (Production + Preview). Se hornea en el build: si cambia, redeploy.
 - Cada push a `main` despliega producción automáticamente.
 
@@ -51,9 +51,9 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
 
 El frontend ya lleva lo que un buscador necesita para indexar una SPA: `index.html` con título, descripción, canonical, Open Graph/Twitter (imagen `public/og.png`, 1200×630) y datos estructurados `WebApplication`; `public/robots.txt` (permite todo salvo `/invite/` y `/reset-password`) y `public/sitemap.xml` con `/`, `/register`, `/privacy` y `/login`. Cada ruta ajusta título, descripción, `robots` y canonical desde `src/lib/seo.ts` (`usePageMeta`): solo la portada, el registro y la política de privacidad son indexables; login, recuperación, invitaciones, 404 y todo lo que está detrás del login llevan `noindex`. `/privacy` es pública (sin sesión se muestra con la cabecera de la portada). `vercel.json` excluye `.xml` del rewrite de la SPA para que el sitemap se sirva tal cual.
 
-Search Console (hecho el 2026-09-29): la propiedad de tipo **Prefijo de URL** `https://culitostracker.vercel.app/` está registrada en la cuenta de Google `rodriguezospinajosemanuel@gmail.com` (el tipo "Dominio" exige DNS y `vercel.app` no es nuestro). La verificación de propiedad se apoya en dos cosas que no hay que borrar: el archivo `frontend/public/googlea12d97953ef0320e.html` y la etiqueta `<meta name="google-site-verification">` del `<head>` de `frontend/index.html` (`vercel.json` excluye `.html` del rewrite y el service worker no lo precachea). El sitemap está enviado (estado "Correcto", 4 páginas descubiertas). La petición manual de indexación ("Inspección de URLs" → "Solicitar indexación") devolvió "Cuota superada" el mismo día de crear la propiedad; es opcional y se puede repetir otro día para `/` y `/register`. Para dar acceso a otra cuenta: Ajustes → Usuarios y permisos.
+Search Console: la propiedad original (2026-09-29) era `https://culitostracker.vercel.app/`; con el cambio de nombre a Couples Tracker hay que añadir la propiedad de tipo **Prefijo de URL** `https://couplestracker.vercel.app/` (se verifica sola con el mismo archivo y meta de abajo) y volver a enviar el sitemap. Va registrada en la cuenta de Google `rodriguezospinajosemanuel@gmail.com` (el tipo "Dominio" exige DNS y `vercel.app` no es nuestro). La verificación de propiedad se apoya en dos cosas que no hay que borrar: el archivo `frontend/public/googlea12d97953ef0320e.html` y la etiqueta `<meta name="google-site-verification">` del `<head>` de `frontend/index.html` (`vercel.json` excluye `.html` del rewrite y el service worker no lo precachea). El sitemap está enviado (estado "Correcto", 4 páginas descubiertas). La petición manual de indexación ("Inspección de URLs" → "Solicitar indexación") devolvió "Cuota superada" el mismo día de crear la propiedad; es opcional y se puede repetir otro día para `/` y `/register`. Para dar acceso a otra cuenta: Ajustes → Usuarios y permisos.
 
-La primera aparición suele tardar entre unos días y dos semanas; buscar `site:culitostracker.vercel.app` muestra qué hay indexado, y en Search Console → Páginas se ve el motivo si algo no se indexa.
+La primera aparición suele tardar entre unos días y dos semanas; buscar `site:couplestracker.vercel.app` muestra qué hay indexado, y en Search Console → Páginas se ve el motivo si algo no se indexa.
 
 Bing Webmaster Tools (https://www.bing.com/webmasters) permite importar la propiedad desde Search Console con un clic y cubre también DuckDuckGo.
 
