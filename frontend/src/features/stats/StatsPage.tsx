@@ -35,7 +35,7 @@ function XpCard({ xp }: { xp: XpSummary }) {
       ) : (
         <>
           <div className="mt-3 flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-peach-soft text-[16px] font-semibold tabular-nums text-peach">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[16px] font-semibold tabular-nums text-accent">
               {xp.level}
             </div>
             <div className="min-w-0">
@@ -49,7 +49,7 @@ function XpCard({ xp }: { xp: XpSummary }) {
           <div className="mt-3">
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
               <div
-                className="h-full rounded-full bg-peach transition-[width]"
+                className="h-full rounded-full bg-accent transition-[width]"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -70,7 +70,7 @@ function XpCard({ xp }: { xp: XpSummary }) {
               </Tag>
             )}
             {xp.loyaltyStreak > 1 && (
-              <Tag tone="peach">
+              <Tag tone="accent">
                 <Flame size={11} aria-hidden="true" />
                 {xp.loyaltyPartnerName
                   ? t('xp.streakWith', { count: xp.loyaltyStreak, name: xp.loyaltyPartnerName })

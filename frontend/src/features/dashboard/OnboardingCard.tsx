@@ -79,7 +79,7 @@ export function OnboardingCard({ dashboard }: { dashboard: Dashboard }) {
       </header>
       <div className="h-1 bg-surface-2">
         <div
-          className="h-full bg-peach transition-[width]"
+          className="h-full bg-accent transition-[width]"
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>

@@ -75,7 +75,7 @@ function LevelPicker({
             onClick={() => onChange(level)}
             className={`h-8 flex-1 rounded-md border text-[13px] font-medium transition-colors ${
               level <= value
-                ? 'border-peach bg-peach-soft text-peach'
+                ? 'border-accent bg-accent-soft text-accent'
                 : 'border-border bg-surface text-ink-3 hover:border-border-strong'
             }`}
           >
@@ -223,7 +223,7 @@ export function CheckInPage() {
               aria-pressed={mood === m}
               className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 transition-colors ${
                 mood === m
-                  ? 'border-peach bg-peach-soft'
+                  ? 'border-accent bg-accent-soft'
                   : 'border-border bg-surface hover:border-border-strong'
               }`}
             >

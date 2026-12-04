@@ -1,31 +1,31 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CalendarDays, Droplet, Gift, Heart, Plus, SmilePlus } from 'lucide-react'
-import {
-  useDashboard,
-  useEncounters,
-  useStats,
-  useUpcomingDatePlans,
-  useXp,
-} from '../../lib/queries'
+import { CalendarHeart, Droplet, Gift, Heart, Plus } from 'lucide-react'
+import { useDashboard } from '../../lib/queries'
 import { PageLoader } from '../../components/ui/Spinner'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { PageHeader } from '../../components/ui/PageHeader'
-import { Avatar } from '../../components/ui/Avatar'
-import { Tag } from '../../components/ui/Tag'
-import { moodEmoji, observationEmoji } from '../../lib/emoji'
-import { adviceText } from '../../lib/advice'
-import {
-  formatDate,
-  formatDayMonth,
-  formatDuration,
-  formatFullDay,
-  toISODate,
-} from '../../lib/dates'
-import { LogPeriodSheet } from '../calendar/LogPeriodSheet'
+import { buttonClass } from '../../components/ui/Button'
+import { formatFullDay } from '../../lib/dates'
+import { useIsDesktop } from '../../lib/hooks/useMediaQuery'
+import { useShell } from '../../app/shellContext'
 import { LinksSection } from '../links/LinksSection'
 import { OnboardingCard } from './OnboardingCard'
+import { useUpcomingEvents } from './upcoming'
+import type { UpcomingEvent, UpcomingKind } from './upcoming'
+import { Countdown } from './UpcomingList'
+import {
+  AdviceWidget,
+  CycleWidget,
+  MiniCalendarWidget,
+  PartnerSwitcher,
+  QuickActionsWidget,
+  RelationshipHero,
+  StatsWidget,
+  TodayWidget,
+  UpcomingWidget,
+  useQuickActions,
+} from './widgets'
 import type { DashboardPartner } from '../../lib/types'
 
 function greetingKey(): string {
@@ -35,297 +35,168 @@ function greetingKey(): string {
   return 'dashboard.greetingEvening'
 }
 
-function Kpi({ label, value, detail }: { label: string; value: string; detail?: string }) {
-  return (
-    <div className="card px-4 py-3.5">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{label}</p>
-      <p className="mt-1.5 truncate text-[22px] font-semibold leading-none tracking-tight tabular-nums text-ink">
-        {value}
-      </p>
-      {detail && <p className="mt-1.5 truncate text-[12px] text-ink-3">{detail}</p>}
-    </div>
-  )
+const KIND_STYLE: Record<UpcomingKind, { icon: typeof Heart; tone: string }> = {
+  plan: { icon: CalendarHeart, tone: 'bg-lavender-soft text-lavender' },
+  anniversary: { icon: Heart, tone: 'bg-plum-soft text-plum' },
+  birthday: { icon: Gift, tone: 'bg-teal-soft text-teal' },
+  period: { icon: Droplet, tone: 'bg-rose-soft text-rose' },
 }
 
-function KpiRow() {
+/** Mobile: upcoming dates as a swipeable row of cards. */
+function UpcomingCarousel({ events }: { events: UpcomingEvent[] }) {
   const { t } = useTranslation()
-  const { data: stats } = useStats()
-  const { data: xp } = useXp()
-  const { data: upcoming } = useUpcomingDatePlans()
-  const now = new Date()
-  const monthStart = toISODate(new Date(now.getFullYear(), now.getMonth(), 1))
-  const monthEnd = toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0))
-  const { data: encounters } = useEncounters(monthStart, monthEnd)
-  const next = upcoming?.[0]
-
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Kpi
-        label={t('dashboard.kpi.partners')}
-        value={stats ? String(stats.activeRelationships) : '—'}
-        detail={stats ? t('dashboard.kpi.registered', { count: stats.partnersRegistered }) : undefined}
-      />
-      <Kpi
-        label={t('dashboard.kpi.level')}
-        value={xp ? String(xp.level) : '—'}
-        detail={xp ? `${t(xp.titleKey)} · ${xp.totalXp} XP` : undefined}
-      />
-      <Kpi
-        label={t('dashboard.kpi.encountersMonth')}
-        value={encounters ? String(encounters.length) : '—'}
-        detail={
-          xp && xp.loyaltyStreak > 1 && xp.loyaltyPartnerName
-            ? t('xp.streakWith', { count: xp.loyaltyStreak, name: xp.loyaltyPartnerName })
-            : undefined
-        }
-      />
-      <Kpi
-        label={t('dashboard.kpi.nextDate')}
-        value={next ? formatDayMonth(next.date) : '—'}
-        detail={next ? `${next.title}${next.partnerName ? ` · ${next.partnerName}` : ''}` : t('dashboard.kpi.none')}
-      />
-    </div>
-  )
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{children}</p>
-  )
-}
-
-function PartnerToday({ partner }: { partner: DashboardPartner }) {
-  const { t } = useTranslation()
-  const [logOpen, setLogOpen] = useState(false)
-  const displayName = partner.nickname ?? partner.name
-  const cycle = partner.cycle
-
-  return (
-    <article className="card overflow-hidden">
-      {/* Header: who + what kind of relationship + how long */}
-      <header className="flex items-center gap-3 border-b border-border px-5 py-4">
-        <Avatar emoji={partner.avatarEmoji} name={partner.name} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[16px] font-semibold tracking-tight text-ink">{displayName}</h2>
-            <Tag>{t(`relationshipType.${partner.relationshipType}`)}</Tag>
-          </div>
-          {partner.togetherSince && partner.duration && (
-            <p className="mt-0.5 text-[12.5px] text-ink-3">
-              {t('partner.since', { date: formatDate(partner.togetherSince) })}
-              {' · '}
-              {t('duration.together', { duration: formatDuration(partner.duration) })}
-            </p>
-          )}
-        </div>
-        <Link
-          to={`/partners/${partner.partnerId}`}
-          className="hidden h-8 items-center rounded-lg border border-border-strong bg-surface px-2.5 text-[12.5px] font-medium text-ink shadow-card transition-colors hover:bg-surface-2 sm:inline-flex"
-        >
-          {t('dashboard.viewRelationship')}
+    <section>
+      <div className="mb-2.5 flex items-center justify-between">
+        <h2 className="text-[15px] font-semibold text-ink">{t('ui.panel.upcoming')}</h2>
+        <Link to="/calendar" className="text-[13px] font-medium text-accent">
+          {t('nav.calendar')}
         </Link>
-      </header>
-
-      <div className="grid gap-x-8 gap-y-5 px-5 py-4 md:grid-cols-[1fr_240px]">
-        {/* Today: check-ins, observation, advice */}
-        <div className="space-y-3">
-          <SectionLabel>{t('common.today')}</SectionLabel>
-          <div className="space-y-1.5 text-[13.5px]">
-            {partner.partnerCheckInToday && (
-              <p className="text-ink">
-                <span className="mr-1.5" aria-hidden="true">
-                  {moodEmoji[partner.partnerCheckInToday.mood]}
-                </span>
-                {t('dashboard.sheReported')}:{' '}
-                <span className="font-medium">{t(`mood.${partner.partnerCheckInToday.mood}`)}</span>
-              </p>
-            )}
-            {partner.myCheckInToday ? (
-              <p className="text-ink">
-                <span className="mr-1.5" aria-hidden="true">
-                  {moodEmoji[partner.myCheckInToday.mood]}
-                </span>
-                {t('dashboard.youReported')}:{' '}
-                <span className="font-medium">{t(`mood.${partner.myCheckInToday.mood}`)}</span>
-              </p>
-            ) : (
-              <p className="text-ink-3">
-                {t('dashboard.noCheckInYet')}
-                {' · '}
-                <Link
-                  to={`/check-in?partner=${partner.partnerId}`}
-                  className="font-medium text-peach hover:underline"
-                >
-                  {t('dashboard.checkInNow')}
-                </Link>
-              </p>
-            )}
-            {partner.latestObservation && (
-              <p className="text-ink-2">
-                <span className="mr-1.5" aria-hidden="true">
-                  {observationEmoji[partner.latestObservation.observationType]}
-                </span>
-                {t('dashboard.youObserved')}:{' '}
-                {t(`observationType.${partner.latestObservation.observationType}`)}
-              </p>
-            )}
-          </div>
-
-          {partner.adviceOfTheDay && (
-            <div className="rounded-lg border border-border bg-surface-2/60 px-3.5 py-3">
-              <SectionLabel>{t('dashboard.adviceToday')}</SectionLabel>
-              <p className="mt-1 text-[13.5px] leading-relaxed text-ink">
-                {adviceText(partner.adviceOfTheDay)}
-              </p>
-              <p className="mt-1.5 text-[11.5px] text-ink-3">
-                {t(`adviceSource.${partner.adviceOfTheDay.source}`)}
-              </p>
-            </div>
-          )}
-
-          {/* Anniversaries only make sense for actual relationships. */}
-          {partner.nextAnniversary &&
-            !['CASUAL', 'FRIENDS_WITH_BENEFITS', 'OTHER'].includes(partner.relationshipType) && (
-            <p className="flex items-center gap-1.5 text-[12.5px] text-ink-2">
-              <Heart size={13} className="text-plum" aria-hidden="true" />
-              {t('dashboard.nextAnniversary')}: {formatDayMonth(partner.nextAnniversary.date)}
-              {' · '}
-              {partner.nextAnniversary.daysUntil === 0
-                ? t('common.today')
-                : t('common.inDays', { count: partner.nextAnniversary.daysUntil })}
-            </p>
-          )}
-          {partner.nextBirthday && (
-            <p className="flex items-center gap-1.5 text-[12.5px] text-ink-2">
-              <Gift size={13} className="text-teal" aria-hidden="true" />
-              {t('dashboard.nextBirthday')}: {formatDayMonth(partner.nextBirthday.date)}
-              {' · '}
-              {t('dashboard.turns', { age: partner.nextBirthday.years })}
-              {' · '}
-              {partner.nextBirthday.daysUntil === 0
-                ? t('common.today')
-                : t('common.inDays', { count: partner.nextBirthday.daysUntil })}
-            </p>
-          )}
-        </div>
-
-        {/* Cycle summary */}
-        <div className="border-t border-border pt-4 text-[13px] md:border-l md:border-t-0 md:pl-6 md:pt-0">
-          <SectionLabel>{t('cycle.title')}</SectionLabel>
-          {cycle.trackingEnabled && !cycle.insufficientData && cycle.currentPhase ? (
-            <div className="mt-2 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <Tag tone={cycle.currentPhase === 'MENSTRUATION' ? 'rose' : cycle.currentPhase === 'OVULATION' ? 'teal' : 'neutral'}>
-                  {t(`phase.${cycle.currentPhase}.name`)}
-                </Tag>
-                {cycle.currentCycleDay && (
-                  <span className="text-ink-3">
-                    {t('dashboard.cycleDay', { day: cycle.currentCycleDay })}
+      </div>
+      {events.length === 0 ? (
+        <p className="card px-4 py-5 text-center text-[13.5px] text-ink-3">{t('ui.panel.nothingUpcoming')}</p>
+      ) : (
+        <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+          {events.map((event) => {
+            const { icon: Icon, tone } = KIND_STYLE[event.kind]
+            return (
+              <li key={event.key} className="w-[68%] max-w-[260px] shrink-0 snap-start">
+                <Link to={event.to} className="card flex h-full flex-col gap-3 p-4 active:scale-[0.98]">
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-[11px] ${tone}`}>
+                    <Icon size={17} aria-hidden="true" />
                   </span>
-                )}
-              </div>
-              {cycle.nextPeriodStart && (
-                <p className="text-ink-2">
-                  {t('dashboard.nextPeriod')}:{' '}
-                  <span className="font-medium text-ink">{formatDayMonth(cycle.nextPeriodStart)}</span>
-                </p>
-              )}
-              {cycle.ovulationDate && (
-                <p className="text-ink-2">
-                  {t('dashboard.ovulation')}: {formatDayMonth(cycle.ovulationDate)}
-                </p>
-              )}
-              <p className="pt-1 text-[11px] leading-snug text-ink-3">
-                {t('cycle.disclaimer.estimate')}
-              </p>
-            </div>
-          ) : (
-            <p className="mt-2 text-ink-3">
-              {cycle.trackingEnabled ? t('dashboard.noCycleData') : t('dashboard.noTracking')}
-            </p>
-          )}
+                  <span className="min-w-0">
+                    <span className="block truncate text-[14.5px] font-medium text-ink">{event.title}</span>
+                    {event.subtitle && <span className="block truncate text-[12.5px] text-ink-3">{event.subtitle}</span>}
+                  </span>
+                  <span className="mt-auto text-[12.5px] text-ink-2">
+                    <Countdown days={event.daysUntil} />
+                    {event.time && <span className="tabular-nums"> · {event.time}</span>}
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function QuickActionsCarousel({ partner }: { partner: DashboardPartner }) {
+  const actions = useQuickActions(partner)
+  return (
+    <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+      {actions.map(({ to, icon: Icon, label, tone }) => (
+        <li key={to} className="shrink-0">
+          <Link
+            to={to}
+            className="flex h-11 items-center gap-2 rounded-full border border-border bg-surface pl-1.5 pr-4 text-[13.5px] font-medium text-ink shadow-card active:scale-[0.97]"
+          >
+            <span className={`flex h-8 w-8 items-center justify-center rounded-full ${tone}`}>
+              <Icon size={15} aria-hidden="true" />
+            </span>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function DesktopDashboard({ partner, events }: { partner: DashboardPartner; events: UpcomingEvent[] }) {
+  // The right panel already lists what's coming, so the grid drops that tile.
+  const { panelVisible } = useShell()
+  return (
+    <div className="grid grid-cols-2 gap-5 xl:grid-cols-6">
+      <div className={`col-span-2 ${panelVisible ? 'xl:col-span-6' : 'xl:col-span-4'}`}>
+        <RelationshipHero partner={partner} />
+      </div>
+      {!panelVisible && (
+        <div className="col-span-2 xl:col-span-2 xl:row-span-2">
+          <UpcomingWidget events={events} />
+        </div>
+      )}
+      <div className={panelVisible ? 'xl:col-span-3' : 'xl:col-span-2'}>
+        <TodayWidget partner={partner} />
+      </div>
+      <div className={panelVisible ? 'xl:col-span-3' : 'xl:col-span-2'}>
+        <CycleWidget partner={partner} />
+      </div>
+      <div className="col-span-2 xl:col-span-4">
+        <StatsWidget />
+      </div>
+      <div className="col-span-2 xl:col-span-2">
+        <AdviceWidget partner={partner} />
+      </div>
+      <div className="xl:col-span-3">
+        <MiniCalendarWidget />
+      </div>
+      <div className="xl:col-span-3">
+        <QuickActionsWidget partner={partner} />
+      </div>
+    </div>
+  )
+}
+
+function MobileDashboard({ partner, events }: { partner: DashboardPartner; events: UpcomingEvent[] }) {
+  return (
+    <div className="space-y-6">
+      <RelationshipHero partner={partner} />
+      <QuickActionsCarousel partner={partner} />
+      <UpcomingCarousel events={events} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <TodayWidget partner={partner} />
+        <CycleWidget partner={partner} />
+        <div className="md:col-span-2">
+          <AdviceWidget partner={partner} />
+        </div>
+        <div className="md:col-span-2">
+          <StatsWidget />
+        </div>
+        <div className="hidden md:block">
+          <MiniCalendarWidget />
+        </div>
+        <div className="hidden md:block">
+          <QuickActionsWidget partner={partner} />
         </div>
       </div>
-
-      {/* Actions */}
-      <footer className="flex flex-wrap items-center gap-1 border-t border-border bg-surface-2/40 px-3 py-2 text-[12.5px]">
-        <button
-          onClick={() => setLogOpen(true)}
-          className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium text-rose transition-colors hover:bg-rose-soft"
-        >
-          <Droplet size={13} aria-hidden="true" />
-          {t('dashboard.logPeriod')}
-        </button>
-        <Link
-          to={`/check-in?partner=${partner.partnerId}`}
-          className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-        >
-          <SmilePlus size={13} aria-hidden="true" />
-          {t('nav.checkin')}
-        </Link>
-        <Link
-          to={`/partners/${partner.partnerId}/calendar`}
-          className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-        >
-          <CalendarDays size={13} aria-hidden="true" />
-          {t('dashboard.viewCalendar')}
-        </Link>
-        <Link
-          to={`/partners/${partner.partnerId}`}
-          className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink sm:hidden"
-        >
-          <Heart size={13} aria-hidden="true" />
-          {t('dashboard.viewRelationship')}
-        </Link>
-      </footer>
-
-      <LogPeriodSheet
-        open={logOpen}
-        onClose={() => setLogOpen(false)}
-        partnerId={partner.partnerId}
-        partnerName={displayName}
-      />
-    </article>
+    </div>
   )
 }
 
 export function DashboardPage() {
   const { t } = useTranslation()
   const { data, isLoading } = useDashboard()
+  const { events } = useUpcomingEvents(8)
+  const desktop = useIsDesktop()
+  const [focusId, setFocusId] = useState<string | null>(null)
 
   if (isLoading) return <PageLoader />
   if (!data) return null
 
+  const partner = data.partners.find((p) => p.partnerId === focusId) ?? data.partners[0]
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={t(greetingKey(), { name: data.user.displayName.split(' ')[0] })}
-        description={formatFullDay(new Date())}
-        actions={
-          <Link
-            to="/check-in"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-peach px-3 text-[13px] font-medium text-on-peach shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(23_20_17/0.12)] transition-colors hover:bg-peach-strong"
-          >
-            <SmilePlus size={14} aria-hidden="true" />
-            {t('dashboard.checkInNow')}
-          </Link>
-        }
-      />
+    <div className="space-y-6 md:space-y-8">
+      <header>
+        <p className="eyebrow">{formatFullDay(new Date())}</p>
+        <h1 className="mt-1.5 font-display text-[30px] font-medium leading-[1.08] tracking-[-0.02em] text-ink md:text-[40px]">
+          {t(greetingKey(), { name: data.user.displayName.split(' ')[0] })}
+        </h1>
+      </header>
 
       {data.partners.length === 0 ? (
         <div className="space-y-5">
           <LinksSection />
           <div className="card">
             <EmptyState
-              icon={<Heart size={22} strokeWidth={1.5} />}
+              icon={<Heart size={26} strokeWidth={1.6} />}
               title={t('dashboard.empty.title')}
               body={t('dashboard.empty.body')}
               action={
-                <Link
-                  to="/partners"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-peach px-3.5 text-[13.5px] font-medium text-on-peach hover:bg-peach-strong"
-                >
-                  <Plus size={15} />
+                <Link to="/partners?new=1" className={buttonClass('primary', 'md')}>
+                  <Plus size={16} aria-hidden="true" />
                   {t('dashboard.empty.action')}
                 </Link>
               }
@@ -333,16 +204,16 @@ export function DashboardPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
+        <>
+          <PartnerSwitcher partners={data.partners} value={partner.partnerId} onChange={setFocusId} />
           <OnboardingCard dashboard={data} />
-          <KpiRow />
           <LinksSection />
-          <div className="space-y-4">
-            {data.partners.map((partner) => (
-              <PartnerToday key={partner.partnerId} partner={partner} />
-            ))}
-          </div>
-        </div>
+          {desktop ? (
+            <DesktopDashboard partner={partner} events={events} />
+          ) : (
+            <MobileDashboard partner={partner} events={events} />
+          )}
+        </>
       )}
     </div>
   )

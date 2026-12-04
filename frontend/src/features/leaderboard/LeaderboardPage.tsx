@@ -115,7 +115,7 @@ export function LeaderboardPage() {
               <li
                 key={`${entry.rank}-${entry.alias}`}
                 className={`grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-4 py-2.5 ${
-                  entry.me ? 'bg-peach-soft/50' : ''
+                  entry.me ? 'bg-accent-soft/50' : ''
                 }`}
               >
                 <span className="text-center text-[13px] font-semibold tabular-nums text-ink-2">
@@ -124,7 +124,7 @@ export function LeaderboardPage() {
                 <span className="flex min-w-0 items-center gap-2">
                   {entry.avatarEmoji && <span aria-hidden="true">{entry.avatarEmoji}</span>}
                   <span className="truncate text-[13.5px] font-medium text-ink">{entry.alias}</span>
-                  {entry.me && <Tag tone="peach">{t('leaderboard.you')}</Tag>}
+                  {entry.me && <Tag tone="accent">{t('leaderboard.you')}</Tag>}
                 </span>
                 <span className="text-[13.5px] font-semibold tabular-nums text-ink">{entry.score}</span>
               </li>
@@ -152,7 +152,7 @@ export function LeaderboardPage() {
               type="checkbox"
               checked={showAvatar}
               onChange={(e) => setShowAvatar(e.target.checked)}
-              className="h-4 w-4 accent-[var(--peach)]"
+              className="h-4 w-4 accent-[var(--accent)]"
             />
             {t('leaderboard.showAvatar')}
           </label>

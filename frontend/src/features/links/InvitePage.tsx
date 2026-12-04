@@ -67,7 +67,7 @@ export function InvitePage() {
       <AuthLayout title={t('invite.title')}>
         <p className="text-[13.5px] leading-relaxed text-ink-2">{t('invite.invalid')}</p>
         <p className="mt-5 text-[13.5px]">
-          <Link to="/" className="font-medium text-peach hover:underline">
+          <Link to="/" className="font-medium text-accent hover:underline">
             {t('common.goHome')}
           </Link>
         </p>
@@ -89,7 +89,7 @@ export function InvitePage() {
   return (
     <AuthLayout title={t('invite.title')}>
       <div className="card p-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-peach-soft text-peach">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
           <Link2 size={17} aria-hidden="true" />
         </div>
         <p className="mt-3 text-[15px] font-semibold tracking-tight text-ink">

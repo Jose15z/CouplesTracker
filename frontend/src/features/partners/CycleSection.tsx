@@ -215,7 +215,7 @@ export function CycleSection({ partnerId, partnerName }: CycleSectionProps) {
               type="checkbox"
               checked={profile?.trackingEnabled ?? true}
               onChange={(e) => toggleTracking(e.target.checked)}
-              className="h-4 w-4 accent-[var(--peach)]"
+              className="h-4 w-4 accent-[var(--accent)]"
             />
             {t('cycle.trackingEnabled')}
           </label>

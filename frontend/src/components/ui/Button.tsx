@@ -1,20 +1,30 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'md' | 'sm'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft'
+type Size = 'sm' | 'md' | 'lg'
 
-const variants: Record<Variant, string> = {
+/** Shared look so links styled as buttons stay identical to real buttons. */
+export const buttonVariants: Record<Variant, string> = {
   primary:
-    'bg-peach text-on-peach shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(23_20_17/0.12)] hover:bg-peach-strong disabled:hover:bg-peach',
+    'bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(64_34_46/0.16),0_6px_16px_-8px_var(--accent)] hover:bg-accent-strong disabled:hover:bg-accent',
   secondary:
     'border border-border-strong bg-surface text-ink shadow-card hover:bg-surface-2',
   ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
   danger: 'border border-danger/30 bg-surface text-danger hover:bg-danger-soft',
+  soft: 'bg-accent-soft text-accent hover:bg-blush',
 }
 
-const sizes: Record<Size, string> = {
-  md: 'h-9 px-3.5 text-[13.5px]',
-  sm: 'h-8 px-2.5 text-[13px]',
+export const buttonSizes: Record<Size, string> = {
+  sm: 'h-9 px-3 text-[13px] gap-1.5',
+  md: 'h-10 px-4 text-[14px] gap-2',
+  lg: 'h-12 px-5 text-[15px] gap-2',
+}
+
+export const buttonBase =
+  'inline-flex items-center justify-center rounded-[var(--radius-control)] font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100'
+
+export function buttonClass(variant: Variant = 'primary', size: Size = 'md', extra = '') {
+  return `${buttonBase} ${buttonVariants[variant]} ${buttonSizes[size]} ${extra}`
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -29,13 +39,11 @@ export function Button({
   icon,
   className = '',
   children,
+  type = 'button',
   ...props
 }: ButtonProps) {
   return (
-    <button
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${className}`}
-      {...props}
-    >
+    <button type={type} className={buttonClass(variant, size, className)} {...props}>
       {icon}
       {children}
     </button>

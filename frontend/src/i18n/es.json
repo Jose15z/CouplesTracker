@@ -1115,5 +1115,67 @@
       "invalidImage": "El archivo no es una imagen JPG o PNG válida.",
       "tooLarge": "La imagen supera los 2 MB."
     }
+  },
+  "ui": {
+    "skip": "Saltar al contenido",
+    "you": "Tú",
+    "tomorrow": "Mañana",
+    "nav": {
+      "main": "Navegación principal",
+      "collapse": "Contraer menú",
+      "expand": "Expandir menú",
+      "partnerTab": "Pareja",
+      "insights": "Análisis"
+    },
+    "quick": {
+      "add": "Añadir",
+      "title": "¿Qué quieres registrar?",
+      "checkinHint": "Cómo estás hoy y cómo la ves",
+      "planHint": "Una cena, un plan, una escapada",
+      "encounterHint": "Privado: solo lo ves tú",
+      "partnerHint": "Una pareja o alguien con quien sales"
+    },
+    "panel": {
+      "label": "Panel de hoy",
+      "show": "Mostrar panel de hoy",
+      "hide": "Ocultar panel",
+      "today": "Hoy",
+      "upcoming": "Próximo",
+      "nothingUpcoming": "Nada en los próximos días."
+    },
+    "open": "Abrir",
+    "focusPartner": "Ver a",
+    "hero": {
+      "together": "Juntos desde hace",
+      "days_one": "día juntos",
+      "days_other": "días juntos",
+      "noDateTitle": "Su historia empieza aquí",
+      "noDateAction": "Añade cuándo empezaron",
+      "roundDays_one": "Hoy cumplen {{count}} día juntos",
+      "roundDays_other": "Hoy cumplen {{count}} días juntos",
+      "anniversaryToday": "Hoy es su {{years}}º aniversario",
+      "anniversarySoon_one": "Su {{years}}º aniversario es mañana",
+      "anniversarySoon_other": "Su {{years}}º aniversario es en {{count}} días"
+    },
+    "today": {
+      "update": "Actualizar check-in"
+    },
+    "cycle": {
+      "day": "Día",
+      "next4Weeks": "Próximas 4 semanas"
+    },
+    "advice": {
+      "none": "Haz un check-in para recibir sugerencias según cómo están."
+    },
+    "stats": {
+      "title": "Tu resumen",
+      "last4Weeks": "Últimas 4 semanas",
+      "noTrend": "Aún no hay check-ins suficientes en este periodo."
+    },
+    "calendar": {
+      "prev": "Mes anterior",
+      "next": "Mes siguiente",
+      "dayAgenda": "Agenda del día"
+    }
   }
 }

@@ -1115,5 +1115,67 @@
       "invalidImage": "The file is not a valid JPG or PNG image.",
       "tooLarge": "The image is over 2 MB."
     }
+  },
+  "ui": {
+    "skip": "Skip to content",
+    "you": "You",
+    "tomorrow": "Tomorrow",
+    "nav": {
+      "main": "Main navigation",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu",
+      "partnerTab": "Partner",
+      "insights": "Insights"
+    },
+    "quick": {
+      "add": "Add",
+      "title": "What do you want to log?",
+      "checkinHint": "How you feel today and how you see them",
+      "planHint": "A dinner, a plan, a getaway",
+      "encounterHint": "Private: only you see it",
+      "partnerHint": "A partner or someone you're dating"
+    },
+    "panel": {
+      "label": "Today panel",
+      "show": "Show today panel",
+      "hide": "Hide panel",
+      "today": "Today",
+      "upcoming": "Coming up",
+      "nothingUpcoming": "Nothing in the next few days."
+    },
+    "open": "Open",
+    "focusPartner": "Show",
+    "hero": {
+      "together": "Together for",
+      "days_one": "day together",
+      "days_other": "days together",
+      "noDateTitle": "Your story starts here",
+      "noDateAction": "Add when you got together",
+      "roundDays_one": "{{count}} day together today",
+      "roundDays_other": "{{count}} days together today",
+      "anniversaryToday": "Today is your {{years}} year anniversary",
+      "anniversarySoon_one": "Your {{years}} year anniversary is tomorrow",
+      "anniversarySoon_other": "Your {{years}} year anniversary is in {{count}} days"
+    },
+    "today": {
+      "update": "Update check-in"
+    },
+    "cycle": {
+      "day": "Day",
+      "next4Weeks": "Next 4 weeks"
+    },
+    "advice": {
+      "none": "Check in to get suggestions based on how you both are."
+    },
+    "stats": {
+      "title": "Your summary",
+      "last4Weeks": "Last 4 weeks",
+      "noTrend": "Not enough check-ins in this period yet."
+    },
+    "calendar": {
+      "prev": "Previous month",
+      "next": "Next month",
+      "dayAgenda": "Day agenda"
+    }
   }
 }

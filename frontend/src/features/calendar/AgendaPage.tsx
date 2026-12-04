@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { AnimatePresence, motion } from 'motion/react'
 import {
   CalendarDays,
+  CalendarHeart,
   CalendarPlus,
-  ChevronLeft,
   ChevronRight,
   Clock3,
   Flame,
   Gift,
   MapPin,
+  Plus,
   Trash2,
 } from 'lucide-react'
 import {
@@ -25,39 +27,188 @@ import { PageLoader } from '../../components/ui/Spinner'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Avatar } from '../../components/ui/Avatar'
-import { Button } from '../../components/ui/Button'
+import { Button, buttonClass } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { Sheet } from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/Toast'
 import { SchedulePlanSheet, LogEncounterSheet } from './AgendaSheets'
 import { BombMarker, OvulationMarker } from './DayMarkers'
-import {
-  formatDate,
-  formatMonthYear,
-  parseISODate,
-  toISODate,
-  todayISO,
-  weekdayInitials,
-} from '../../lib/dates'
+import { CellChip, LegendItem, MonthGrid } from './MonthGrid'
+import { useShell } from '../../app/shellContext'
+import { formatDate, formatFullDay, parseISODate, toISODate, todayISO } from '../../lib/dates'
+import { UpcomingList } from '../dashboard/UpcomingList'
+import type { DatePlan, Encounter } from '../../lib/types'
 
 /** "20:30:00" → "20:30" */
 function shortTime(time: string | null): string | null {
   return time ? time.slice(0, 5) : null
 }
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/
+
+interface DayAgendaProps {
+  iso: string
+  plans: DatePlan[]
+  encounters: Encounter[]
+  birthdays: string[]
+  ovulations: string[]
+  onPlan: () => void
+  onLog: () => void
+  onDeletePlan: (id: string) => void
+  onDeleteEncounter: (id: string) => void
+}
+
+/** Everything on the selected day, as a vertical agenda. */
+function DayAgenda({
+  iso,
+  plans,
+  encounters,
+  birthdays,
+  ovulations,
+  onPlan,
+  onLog,
+  onDeletePlan,
+  onDeleteEncounter,
+}: DayAgendaProps) {
+  const { t } = useTranslation()
+  const empty = plans.length + encounters.length + birthdays.length + ovulations.length === 0
+  const canLog = iso <= todayISO()
+
+  return (
+    <section aria-label={formatFullDay(parseISODate(iso))}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={iso}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.2 }}
+        >
+          <p className="eyebrow">{t('ui.calendar.dayAgenda')}</p>
+          <h2 className="mt-1 font-display text-[22px] font-medium leading-tight text-ink">
+            {formatFullDay(parseISODate(iso))}
+          </h2>
+
+          <ul className="mt-4 space-y-2">
+            {ovulations.map((name) => (
+              <li key={`ov-${name}`} className="flex items-center gap-3 rounded-[16px] bg-teal-soft px-3.5 py-3 text-[13.5px] font-medium text-teal">
+                <OvulationMarker size="md" />
+                {t('agenda.ovulationOf', { name })}
+              </li>
+            ))}
+            {birthdays.map((name) => (
+              <li key={`bd-${name}`} className="flex items-center gap-3 rounded-[16px] bg-teal-soft px-3.5 py-3 text-[13.5px] font-medium text-teal">
+                <Gift size={16} aria-hidden="true" />
+                {t('agenda.birthday', { name })}
+              </li>
+            ))}
+            {plans.map((plan) => (
+              <li key={plan.id} className="flex gap-3 rounded-[16px] border border-border bg-surface p-3.5">
+                <span className="w-1 shrink-0 rounded-full bg-lavender" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14.5px] font-medium text-ink">{plan.title}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-2">
+                    {shortTime(plan.startTime) && (
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Clock3 size={12} aria-hidden="true" />
+                        {shortTime(plan.startTime)}
+                      </span>
+                    )}
+                    {plan.location && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={12} aria-hidden="true" />
+                        {plan.location}
+                      </span>
+                    )}
+                    {plan.partnerName && <span>{plan.partnerName}</span>}
+                  </p>
+                  {plan.notes && <p className="mt-1 text-[12.5px] text-ink-3">{plan.notes}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDeletePlan(plan.id)}
+                  aria-label={`${t('common.delete')}: ${plan.title}`}
+                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </li>
+            ))}
+            {encounters.map((encounter) => (
+              <li key={encounter.id} className="flex items-start gap-3 rounded-[16px] border border-border bg-surface p-3.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-peach-soft">
+                  <BombMarker size="md" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-medium text-ink">
+                    {t('agenda.encounterWith', { name: encounter.partnerName ?? t('agenda.unknownPartner') })}
+                  </p>
+                  {encounter.notes && <p className="mt-0.5 text-[12.5px] text-ink-3">{encounter.notes}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDeleteEncounter(encounter.id)}
+                  aria-label={t('common.delete')}
+                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {empty && (
+            <p className="mt-3 rounded-[16px] border border-dashed border-border-strong px-4 py-5 text-center text-[13.5px] text-ink-3">
+              {t('agenda.nothingThatDay')}
+            </p>
+          )}
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" variant="soft" icon={<CalendarPlus size={14} />} onClick={onPlan}>
+              {t('agenda.scheduleHere')}
+            </Button>
+            {canLog && (
+              <Button size="sm" variant="secondary" icon={<Flame size={14} />} onClick={onLog}>
+                {t('agenda.logHere')}
+              </Button>
+            )}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </section>
+  )
+}
+
 export function AgendaPage() {
   const { t } = useTranslation()
+  const { panelVisible } = useShell()
   const toast = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data: partners, isLoading } = usePartners()
 
+  const initialDate = searchParams.get('date')
+  const [selected, setSelected] = useState<string>(
+    initialDate && ISO.test(initialDate) ? initialDate : todayISO(),
+  )
   const [month, setMonth] = useState(() => {
-    const now = new Date()
-    return new Date(now.getFullYear(), now.getMonth(), 1)
+    const d = parseISODate(selected)
+    return new Date(d.getFullYear(), d.getMonth(), 1)
   })
-  const [selected, setSelected] = useState<string>(todayISO())
   const [planOpen, setPlanOpen] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
   const [deletePlanId, setDeletePlanId] = useState<string | null>(null)
   const [deleteEncounterId, setDeleteEncounterId] = useState<string | null>(null)
+
+  // Deep links from quick actions: /calendar?new=plan|encounter
+  useEffect(() => {
+    const action = searchParams.get('new')
+    if (!action) return
+    if (action === 'plan') setPlanOpen(true)
+    if (action === 'encounter') setLogOpen(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('new')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams])
 
   const monthStart = toISODate(month)
   const monthEnd = toISODate(new Date(month.getFullYear(), month.getMonth() + 1, 0))
@@ -73,13 +224,13 @@ export function AgendaPage() {
   const deleteEncounter = useDeleteEncounter()
 
   const plansByDate = useMemo(() => {
-    const map = new Map<string, NonNullable<typeof plans>>()
+    const map = new Map<string, DatePlan[]>()
     plans?.forEach((plan) => map.set(plan.date, [...(map.get(plan.date) ?? []), plan]))
     return map
   }, [plans])
 
   const encountersByDate = useMemo(() => {
-    const map = new Map<string, NonNullable<typeof encounters>>()
+    const map = new Map<string, Encounter[]>()
     encounters?.forEach((e) => map.set(e.date, [...(map.get(e.date) ?? []), e]))
     return map
   }, [encounters])
@@ -105,10 +256,7 @@ export function AgendaPage() {
     if (!partner) return
     result.data?.days.forEach((day) => {
       if (!day.ovulation) return
-      ovulationByDate.set(day.date, [
-        ...(ovulationByDate.get(day.date) ?? []),
-        partner.nickname ?? partner.name,
-      ])
+      ovulationByDate.set(day.date, [...(ovulationByDate.get(day.date) ?? []), partner.nickname ?? partner.name])
     })
   })
 
@@ -118,341 +266,224 @@ export function AgendaPage() {
 
   if (active.length === 0) {
     return (
-      <div className="card">
-        <EmptyState
-          icon={<CalendarDays size={28} strokeWidth={1.5} />}
-          title={t('agenda.title')}
-          body={t('agenda.form.noPartners')}
-          action={
-            <Link
-              to="/partners"
-              className="inline-flex h-9 items-center rounded-md bg-peach px-3.5 text-[13.5px] font-medium text-on-peach hover:bg-peach-strong"
-            >
-              {t('partner.add')}
-            </Link>
-          }
-        />
+      <div className="space-y-6">
+        <PageHeader title={t('agenda.title')} description={t('agenda.subtitle')} />
+        <div className="card">
+          <EmptyState
+            icon={<CalendarDays size={26} strokeWidth={1.6} />}
+            title={t('agenda.title')}
+            body={t('agenda.form.noPartners')}
+            action={
+              <Link to="/partners?new=1" className={buttonClass('primary')}>
+                <Plus size={16} aria-hidden="true" />
+                {t('partner.add')}
+              </Link>
+            }
+          />
+        </div>
       </div>
     )
   }
 
-  const today = todayISO()
-  const firstWeekday = (month.getDay() + 6) % 7 // Monday-first
-  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  const cells: (string | null)[] = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) =>
-      toISODate(new Date(month.getFullYear(), month.getMonth(), i + 1)),
-    ),
-  ]
-
   const selectedPlans = plansByDate.get(selected) ?? []
   const selectedEncounters = encountersByDate.get(selected) ?? []
+  const upcomingEvents = (upcoming ?? []).map((plan) => ({
+    key: plan.id,
+    kind: 'plan' as const,
+    date: plan.date,
+    daysUntil: Math.round((parseISODate(plan.date).getTime() - parseISODate(todayISO()).getTime()) / 86_400_000),
+    title: plan.title,
+    subtitle: plan.partnerName ?? undefined,
+    time: shortTime(plan.startTime),
+    to: `/calendar?date=${plan.date}`,
+  }))
+
+  const selectDay = (iso: string) => {
+    setSelected(iso)
+    const d = parseISODate(iso)
+    if (d.getMonth() !== month.getMonth() || d.getFullYear() !== month.getFullYear()) {
+      setMonth(new Date(d.getFullYear(), d.getMonth(), 1))
+    }
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 md:space-y-8">
       <PageHeader
         title={t('agenda.title')}
         description={t('agenda.subtitle')}
         actions={
-          <>
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Flame size={13} />}
-              onClick={() => setLogOpen(true)}
-            >
+          <div className="hidden gap-2 md:flex">
+            <Button variant="secondary" icon={<Flame size={15} />} onClick={() => setLogOpen(true)}>
               {t('agenda.logEncounter')}
             </Button>
-            <Button size="sm" icon={<CalendarPlus size={13} />} onClick={() => setPlanOpen(true)}>
+            <Button icon={<CalendarPlus size={15} />} onClick={() => setPlanOpen(true)}>
               {t('agenda.schedulePlan')}
             </Button>
-          </>
+          </div>
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-        <div className="space-y-5">
-          <div className="card p-4">
-            {/* Month navigation */}
-            <div className="mb-3 flex items-center justify-between">
-              <button
-                onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-                aria-label="previous month"
-                className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2"
-              >
-                <ChevronLeft size={17} />
-              </button>
-              <div className="flex items-center gap-2">
-                <span className="text-[14.5px] font-semibold text-ink">
-                  {formatMonthYear(month)}
-                </span>
-                <button
-                  onClick={() => {
-                    const now = new Date()
-                    setMonth(new Date(now.getFullYear(), now.getMonth(), 1))
-                    setSelected(todayISO())
-                  }}
-                  className="rounded-md px-2 py-1 text-[12px] font-medium text-peach hover:bg-peach-soft"
-                >
-                  {t('common.today')}
-                </button>
-              </div>
-              <button
-                onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-                aria-label="next month"
-                className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2"
-              >
-                <ChevronRight size={17} />
-              </button>
-            </div>
-
-            {/* Weekday header */}
-            <div className="grid grid-cols-7 text-center text-[11px] font-medium uppercase text-ink-3">
-              {weekdayInitials().map((initial, i) => (
-                <div key={i} className="py-1">
-                  {initial}
-                </div>
-              ))}
-            </div>
-
-            {/* Day grid */}
-            <div className="grid grid-cols-7 gap-y-0.5">
-              {cells.map((iso, index) =>
-                iso === null ? (
-                  <div key={`blank-${index}`} />
-                ) : (
-                  <button
-                    key={iso}
-                    onClick={() => setSelected(iso)}
-                    aria-pressed={selected === iso}
-                    className={`relative mx-auto flex h-10 w-10 flex-col items-center justify-center rounded-md text-[13px] transition-colors hover:bg-surface-2 sm:h-11 sm:w-11 ${
-                      selected === iso ? 'outline outline-2 outline-peach' : ''
-                    } ${iso === today ? 'font-bold' : ''}`}
-                  >
-                    <span className={iso === today ? 'text-peach' : ''}>
-                      {parseISODate(iso).getDate()}
-                    </span>
-                    {ovulationByDate.has(iso) && (
-                      <span className="absolute -right-0.5 -top-1">
-                        <OvulationMarker />
-                      </span>
+      <div className={`grid gap-6 ${panelVisible ? 'xl:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-1' : 'lg:grid-cols-[minmax(0,1fr)_320px]'}`}>
+        <MonthGrid
+          month={month}
+          onMonthChange={setMonth}
+          selected={selected}
+          onSelect={selectDay}
+          cell={(iso) => {
+            const dayPlans = plansByDate.get(iso) ?? []
+            const dayEncounters = encountersByDate.get(iso) ?? []
+            const dayBirthdays = birthdaysByDate.get(iso) ?? []
+            const extras = dayPlans.length + dayBirthdays.length + (dayEncounters.length ? 1 : 0) - 2
+            return {
+              corner: ovulationByDate.has(iso) ? <OvulationMarker /> : undefined,
+              label: [
+                dayPlans.length ? `${dayPlans.length} ${t('agenda.plans').toLowerCase()}` : '',
+                dayEncounters.length ? t('agenda.legend.encounter') : '',
+                dayBirthdays.length ? t('agenda.legend.birthday') : '',
+                ovulationByDate.has(iso) ? t('agenda.legend.ovulation') : '',
+              ]
+                .filter(Boolean)
+                .join(', '),
+              dots: (
+                <>
+                  {dayPlans.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-lavender" />}
+                  {dayEncounters.length > 0 && <BombMarker />}
+                  {dayBirthdays.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-teal" />}
+                </>
+              ),
+              chips:
+                dayPlans.length + dayEncounters.length + dayBirthdays.length > 0 ? (
+                  <>
+                    {dayBirthdays.slice(0, 1).map((name) => (
+                      <CellChip key={name} tone="bg-teal-soft text-teal">
+                        <Gift size={10} className="shrink-0" />
+                        <span className="truncate">{name}</span>
+                      </CellChip>
+                    ))}
+                    {dayPlans.slice(0, dayBirthdays.length ? 1 : 2).map((plan) => (
+                      <CellChip key={plan.id} tone="bg-lavender-soft text-lavender">
+                        <span className="truncate">
+                          {shortTime(plan.startTime) && <span className="tabular-nums">{shortTime(plan.startTime)} </span>}
+                          {plan.title}
+                        </span>
+                      </CellChip>
+                    ))}
+                    {dayEncounters.length > 0 && (
+                      <CellChip tone="bg-peach-soft text-peach">
+                        <BombMarker />
+                        {dayEncounters.length > 1 && <span>×{dayEncounters.length}</span>}
+                      </CellChip>
                     )}
-                    <span aria-hidden="true" className="absolute bottom-0.5 flex items-center gap-0.5">
-                      {plansByDate.has(iso) && (
-                        <span className="h-1 w-1 rounded-full bg-plum" />
-                      )}
-                      {encountersByDate.has(iso) && <BombMarker />}
-                      {birthdaysByDate.has(iso) && (
-                        <span className="h-1 w-1 rounded-full bg-teal" />
-                      )}
-                    </span>
-                  </button>
-                ),
-              )}
+                    {extras > 0 && <span className="px-1.5 text-[10.5px] font-medium text-ink-3">+{extras}</span>}
+                  </>
+                ) : undefined,
+            }
+          }}
+          footer={
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <LegendItem swatch={<span className="h-2 w-2 rounded-full bg-lavender" />} label={t('agenda.legend.plan')} />
+              <LegendItem swatch={<BombMarker />} label={t('agenda.legend.encounter')} />
+              <LegendItem swatch={<OvulationMarker />} label={t('agenda.legend.ovulation')} />
+              <LegendItem swatch={<span className="h-2 w-2 rounded-full bg-teal" />} label={t('agenda.legend.birthday')} />
             </div>
+          }
+        />
 
-            {/* Legend */}
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border pt-3 text-[11.5px] text-ink-2">
-              <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-plum" />
-                {t('agenda.legend.plan')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <BombMarker />
-                {t('agenda.legend.encounter')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <OvulationMarker />
-                {t('agenda.legend.ovulation')}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-teal" />
-                {t('agenda.legend.birthday')}
-              </span>
-            </div>
-          </div>
-
-          {/* Upcoming dates */}
-          <section className="card p-4">
-            <h2 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-              {t('agenda.upcoming')}
-            </h2>
-            {(upcoming?.length ?? 0) > 0 ? (
-              <ul className="mt-2 divide-y divide-border">
-                {upcoming!.map((plan) => (
-                  <li key={plan.id} className="flex items-baseline gap-3 py-2 text-[13px]">
-                    <span className="w-24 shrink-0 font-medium text-peach">
-                      {formatDate(plan.date)}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-ink">
-                      {plan.title}
-                      {plan.partnerName && (
-                        <span className="text-ink-3"> · {plan.partnerName}</span>
-                      )}
-                    </span>
-                    {shortTime(plan.startTime) && (
-                      <span className="text-ink-3">{shortTime(plan.startTime)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-[13px] text-ink-3">{t('agenda.noUpcoming')}</p>
-            )}
-          </section>
-
-          {/* Cycle calendars of each partner */}
-          <section className="card p-4">
-            <h2 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-              {t('agenda.cycleCalendars')}
-            </h2>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {active.map((partner) => (
-                <li key={partner.id}>
-                  <Link
-                    to={`/partners/${partner.id}/calendar`}
-                    className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-[13px] font-medium text-ink hover:bg-surface-2"
-                  >
-                    <Avatar emoji={partner.avatarEmoji} name={partner.name} size="sm" />
-                    {partner.nickname ?? partner.name}
-                    <ChevronRight size={13} className="text-ink-3" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        {/* Selected day detail */}
-        <aside className="h-fit card p-4">
-          <h2 className="text-[14px] font-semibold text-ink">{formatDate(selected)}</h2>
-          {(ovulationByDate.get(selected) ?? []).map((name) => (
-            <p key={name} className="mt-1.5 flex items-center gap-1.5 text-[13px] text-teal">
-              <OvulationMarker size="md" />
-              {t('agenda.ovulationOf', { name })}
-            </p>
-          ))}
-          {(birthdaysByDate.get(selected) ?? []).map((name) => (
-            <p key={name} className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-teal">
-              <Gift size={13} aria-hidden="true" />
-              {t('agenda.birthday', { name })}
-            </p>
-          ))}
-
-          <div className="mt-3">
-            <h3 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-              {t('agenda.plans')}
-            </h3>
-            {selectedPlans.length > 0 ? (
-              <ul className="mt-1.5 space-y-2">
-                {selectedPlans.map((plan) => (
-                  <li key={plan.id} className="flex items-start gap-2 text-[13px]">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-ink">
-                        {plan.title}
-                        {plan.partnerName && (
-                          <span className="font-normal text-ink-3"> · {plan.partnerName}</span>
-                        )}
-                      </p>
-                      <p className="flex flex-wrap items-center gap-x-3 text-[12px] text-ink-2">
-                        {shortTime(plan.startTime) && (
-                          <span className="inline-flex items-center gap-1">
-                            <Clock3 size={11} aria-hidden="true" />
-                            {shortTime(plan.startTime)}
-                          </span>
-                        )}
-                        {plan.location && (
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin size={11} aria-hidden="true" />
-                            {plan.location}
-                          </span>
-                        )}
-                      </p>
-                      {plan.notes && <p className="text-[12px] text-ink-3">{plan.notes}</p>}
-                    </div>
-                    <button
-                      onClick={() => setDeletePlanId(plan.id)}
-                      aria-label={t('common.delete')}
-                      className="rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-danger"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1.5 text-[13px] text-ink-3">{t('agenda.nothingThatDay')}</p>
-            )}
-          </div>
-
-          <div className="mt-4 border-t border-border pt-3">
-            <h3 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-              {t('agenda.encounters')}
-            </h3>
-            {selectedEncounters.length > 0 ? (
-              <ul className="mt-1.5 space-y-2">
-                {selectedEncounters.map((encounter) => (
-                  <li key={encounter.id} className="flex items-start gap-2 text-[13px]">
-                    <BombMarker size="md" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-ink">
-                        {t('agenda.encounterWith', {
-                          name: encounter.partnerName ?? t('agenda.unknownPartner'),
-                        })}
-                      </p>
-                      {encounter.notes && (
-                        <p className="text-[12px] text-ink-3">{encounter.notes}</p>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => setDeleteEncounterId(encounter.id)}
-                      aria-label={t('common.delete')}
-                      className="rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-danger"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1.5 text-[13px] text-ink-3">{t('agenda.nothingThatDay')}</p>
-            )}
-          </div>
-
-          <div className="mt-4 space-y-1.5 border-t border-border pt-3">
-            <button
-              onClick={() => setPlanOpen(true)}
-              className="flex items-center gap-1.5 text-[13px] font-medium text-plum hover:underline"
-            >
-              <CalendarPlus size={13} aria-hidden="true" />
-              {t('agenda.scheduleHere')}
-            </button>
-            {selected <= today && (
-              <button
-                onClick={() => setLogOpen(true)}
-                className="flex items-center gap-1.5 text-[13px] font-medium text-peach hover:underline"
-              >
-                <Flame size={13} aria-hidden="true" />
-                {t('agenda.logHere')}
-              </button>
-            )}
+        <aside className="lg:sticky lg:top-24 lg:h-fit">
+          <div className="card p-5">
+            <DayAgenda
+              iso={selected}
+              plans={selectedPlans}
+              encounters={selectedEncounters}
+              birthdays={birthdaysByDate.get(selected) ?? []}
+              ovulations={ovulationByDate.get(selected) ?? []}
+              onPlan={() => setPlanOpen(true)}
+              onLog={() => setLogOpen(true)}
+              onDeletePlan={setDeletePlanId}
+              onDeleteEncounter={setDeleteEncounterId}
+            />
           </div>
         </aside>
       </div>
 
-      <SchedulePlanSheet
-        open={planOpen}
-        onClose={() => setPlanOpen(false)}
-        partners={active}
-        initialDate={selected}
-      />
-      <LogEncounterSheet
-        open={logOpen}
-        onClose={() => setLogOpen(false)}
-        partners={active}
-        initialDate={selected}
-      />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card p-5">
+          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <CalendarHeart size={15} className="text-ink-3" aria-hidden="true" />
+            {t('agenda.upcoming')}
+          </h2>
+          <div className="mt-3">
+            {upcomingEvents.length > 0 ? (
+              <UpcomingList events={upcomingEvents} />
+            ) : (
+              <p className="text-[13.5px] text-ink-3">{t('agenda.noUpcoming')}</p>
+            )}
+          </div>
+        </section>
+
+        <section className="card p-5">
+          <h2 className="text-[13px] font-semibold text-ink">{t('agenda.cycleCalendars')}</h2>
+          <ul className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
+            {active.map((partner) => (
+              <li key={partner.id} className="shrink-0">
+                <Link
+                  to={`/partners/${partner.id}/calendar`}
+                  className="flex h-12 items-center gap-2.5 rounded-full border border-border pl-1.5 pr-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-surface-2"
+                >
+                  <Avatar emoji={partner.avatarEmoji} name={partner.name} size="sm" />
+                  {partner.nickname ?? partner.name}
+                  <ChevronRight size={15} className="text-ink-3" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {/* Phones: floating add button above the tab bar */}
+      <button
+        type="button"
+        onClick={() => setAddOpen(true)}
+        aria-label={t('ui.quick.add')}
+        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_12px_28px_-10px_var(--accent)] active:scale-95 md:hidden"
+      >
+        <Plus size={24} />
+      </button>
+      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title={formatDate(selected)}>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              setAddOpen(false)
+              setPlanOpen(true)
+            }}
+            className="flex min-h-14 w-full items-center gap-3 rounded-[16px] px-2 text-left hover:bg-surface-2"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-lavender-soft text-lavender">
+              <CalendarPlus size={18} aria-hidden="true" />
+            </span>
+            <span className="text-[15px] font-medium text-ink">{t('agenda.schedulePlan')}</span>
+          </button>
+          {selected <= todayISO() && (
+            <button
+              type="button"
+              onClick={() => {
+                setAddOpen(false)
+                setLogOpen(true)
+              }}
+              className="flex min-h-14 w-full items-center gap-3 rounded-[16px] px-2 text-left hover:bg-surface-2"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-peach-soft text-peach">
+                <Flame size={18} aria-hidden="true" />
+              </span>
+              <span className="text-[15px] font-medium text-ink">{t('agenda.logEncounter')}</span>
+            </button>
+          )}
+        </div>
+      </Sheet>
+
+      <SchedulePlanSheet open={planOpen} onClose={() => setPlanOpen(false)} partners={active} initialDate={selected} />
+      <LogEncounterSheet open={logOpen} onClose={() => setLogOpen(false)} partners={active} initialDate={selected} />
 
       <ConfirmDialog
         open={deletePlanId !== null}

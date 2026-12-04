@@ -183,7 +183,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
               onClick={() => set('avatarEmoji', emoji)}
               aria-pressed={form.avatarEmoji === emoji}
               className={`rounded-md px-1.5 py-1 text-[17px] hover:bg-surface-2 ${
-                form.avatarEmoji === emoji ? 'bg-peach-soft' : ''
+                form.avatarEmoji === emoji ? 'bg-accent-soft' : ''
               }`}
             >
               {emoji}
@@ -305,7 +305,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
               type="checkbox"
               checked={form.consentConfirmed}
               onChange={(e) => set('consentConfirmed', e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--peach)]"
+              className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
             />
             <span className="text-[12.5px] leading-relaxed text-ink-2">
               {t('partner.consentLabel')}

@@ -98,7 +98,7 @@ export function PartnerDetailPage() {
             {partner.nickname && <span className="text-[14px] text-ink-3">«{partner.nickname}»</span>}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            {rel && <Tag tone="peach">{t(`relationshipType.${rel.type}`)}</Tag>}
+            {rel && <Tag tone="accent">{t(`relationshipType.${rel.type}`)}</Tag>}
             {rel && rel.status !== 'ACTIVE' && (
               <Tag tone={rel.status === 'ENDED' ? 'danger' : 'neutral'}>
                 {t(`relationshipStatus.${rel.status}`)}

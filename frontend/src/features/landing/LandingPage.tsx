@@ -30,7 +30,7 @@ export function LandingPage() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               to="/register"
-              className="inline-flex h-10 items-center rounded-md bg-peach px-4 text-[14px] font-medium text-on-peach hover:bg-peach-strong"
+              className="inline-flex h-10 items-center rounded-md bg-accent px-4 text-[14px] font-medium text-on-accent hover:bg-accent-strong"
             >
               {t('landing.cta')}
             </Link>
@@ -46,7 +46,7 @@ export function LandingPage() {
         <section className="mt-12 grid gap-3 sm:grid-cols-2">
           {features.map(({ key, icon: Icon }) => (
             <div key={key} className="card p-5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-peach-soft text-peach">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
                 <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
               </div>
               <h2 className="mt-3 text-[14px] font-semibold tracking-tight text-ink">

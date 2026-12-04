@@ -1,37 +1,54 @@
+import { useId } from 'react'
+import { motion } from 'motion/react'
+
 interface SegmentedControlProps<T extends string> {
   options: { value: T; label: string }[]
   value: T
   onChange: (value: T) => void
   ariaLabel?: string
+  /** Stretch to the container width (mobile). */
+  full?: boolean
 }
 
+/** Pill switcher with a sliding indicator. */
 export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
   ariaLabel,
+  full = false,
 }: SegmentedControlProps<T>) {
+  const id = useId()
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5"
+      className={`${full ? 'flex w-full' : 'inline-flex'} rounded-full border border-border bg-surface-2 p-1`}
     >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          role="tab"
-          aria-selected={option.value === value}
-          onClick={() => onChange(option.value)}
-          className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 ${
-            option.value === value
-              ? 'bg-surface text-ink shadow-card'
-              : 'text-ink-2 hover:text-ink'
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
+      {options.map((option) => {
+        const active = option.value === value
+        return (
+          <button
+            type="button"
+            key={option.value}
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(option.value)}
+            className={`relative min-h-9 rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 ${
+              full ? 'flex-1' : ''
+            } ${active ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}
+          >
+            {active && (
+              <motion.span
+                layoutId={`seg-${id}`}
+                className="absolute inset-0 rounded-full bg-surface shadow-card"
+                transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+              />
+            )}
+            <span className="relative">{option.label}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }

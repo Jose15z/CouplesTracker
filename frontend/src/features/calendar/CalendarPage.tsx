@@ -1,21 +1,18 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ChevronLeft, ChevronRight, Droplet, Heart } from 'lucide-react'
+import { Droplet, Heart } from 'lucide-react'
 import { useEncounters, useMilestones, usePartner, usePredictions } from '../../lib/queries'
 import { PageLoader } from '../../components/ui/Spinner'
 import { Tag } from '../../components/ui/Tag'
 import { Button } from '../../components/ui/Button'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { CellChip, LegendItem, MonthGrid } from './MonthGrid'
+import { useShell } from '../../app/shellContext'
+import { phaseTone } from '../dashboard/widgets'
 import { LogPeriodSheet } from './LogPeriodSheet'
 import { BombMarker, OvulationMarker } from './DayMarkers'
-import {
-  formatDate,
-  formatMonthYear,
-  parseISODate,
-  toISODate,
-  todayISO,
-  weekdayInitials,
-} from '../../lib/dates'
+import { formatFullDay, parseISODate, toISODate, todayISO } from '../../lib/dates'
 import type { CycleDay, Encounter, Milestone } from '../../lib/types'
 
 interface DayEvent {
@@ -26,6 +23,7 @@ interface DayEvent {
 export function PartnerCalendarPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
+  const { panelVisible } = useShell()
   const { data: partner, isLoading } = usePartner(id)
   const { data: milestones } = useMilestones(id)
 
@@ -87,245 +85,167 @@ export function PartnerCalendarPage() {
   if (!partner) return null
 
   const today = todayISO()
-  const firstWeekday = (month.getDay() + 6) % 7 // Monday-first
-  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  const cells: (string | null)[] = [
-    ...Array.from({ length: firstWeekday }, () => null),
-    ...Array.from({ length: daysInMonth }, (_, i) =>
-      toISODate(new Date(month.getFullYear(), month.getMonth(), i + 1)),
-    ),
-  ]
-
   const selectedInfo = dayInfo.get(selected)
   const selectedEvents = eventsByDate.get(selected) ?? []
   const selectedEncounters = encountersByDate.get(selected) ?? []
+  const name = partner.nickname ?? partner.name
 
-  const dayClasses = (iso: string): string => {
+  const tint = (iso: string): string | undefined => {
     const info = dayInfo.get(iso)
-    const classes: string[] = []
-    if (info?.actualPeriod) {
-      classes.push('bg-rose-soft text-rose font-semibold')
-    } else if (info?.predictedPeriod) {
-      classes.push('bg-rose-soft/50 text-rose')
-    } else if (info?.fertile) {
-      classes.push('bg-teal-soft text-teal')
-    }
-    if (info?.ovulation) {
-      classes.push('ring-1 ring-inset ring-teal font-semibold')
-    }
-    return classes.join(' ')
+    if (info?.actualPeriod) return 'bg-rose-soft text-rose font-semibold'
+    if (info?.predictedPeriod) return 'bg-[repeating-linear-gradient(135deg,var(--rose-soft)_0_6px,transparent_6px_10px)] text-rose'
+    if (info?.ovulation) return 'bg-teal-soft text-teal font-semibold ring-1 ring-inset ring-teal/50'
+    if (info?.fertile) return 'bg-teal-soft/70 text-teal'
+    return undefined
   }
 
   return (
-    <div className="space-y-5">
-      <Link
-        to={`/partners/${partner.id}`}
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink"
-      >
-        <ArrowLeft size={14} aria-hidden="true" />
-        {partner.name}
-      </Link>
+    <div className="space-y-6 md:space-y-8">
+      <PageHeader
+        back={{ to: `/partners/${partner.id}`, label: partner.name }}
+        eyebrow={t('cycle.title')}
+        title={t('calendar.of', { name })}
+        actions={
+          <Button icon={<Droplet size={15} />} onClick={() => setLogOpen(true)}>
+            {t('period.log')}
+          </Button>
+        }
+      />
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[20px] font-semibold tracking-tight text-ink">
-          {t('calendar.of', { name: partner.nickname ?? partner.name })}
-        </h1>
-        <Button size="sm" icon={<Droplet size={13} />} onClick={() => setLogOpen(true)}>
-          {t('period.log')}
-        </Button>
-      </header>
-
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-        <div className="card p-4">
-          {/* Month navigation */}
-          <div className="mb-3 flex items-center justify-between">
-            <button
-              onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
-              aria-label="previous month"
-              className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2"
-            >
-              <ChevronLeft size={17} />
-            </button>
-            <div className="flex items-center gap-2">
-              <span className="text-[14.5px] font-semibold text-ink">
-                {formatMonthYear(month)}
-              </span>
-              <button
-                onClick={() => {
-                  const now = new Date()
-                  setMonth(new Date(now.getFullYear(), now.getMonth(), 1))
-                  setSelected(todayISO())
-                }}
-                className="rounded-md px-2 py-1 text-[12px] font-medium text-peach hover:bg-peach-soft"
-              >
-                {t('common.today')}
-              </button>
-            </div>
-            <button
-              onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
-              aria-label="next month"
-              className="rounded-md p-1.5 text-ink-2 hover:bg-surface-2"
-            >
-              <ChevronRight size={17} />
-            </button>
-          </div>
-
-          {/* Weekday header */}
-          <div className="grid grid-cols-7 text-center text-[11px] font-medium uppercase text-ink-3">
-            {weekdayInitials().map((initial, i) => (
-              <div key={i} className="py-1">
-                {initial}
-              </div>
-            ))}
-          </div>
-
-          {/* Day grid */}
-          <div className="grid grid-cols-7 gap-y-0.5">
-            {cells.map((iso, index) =>
-              iso === null ? (
-                <div key={`blank-${index}`} />
-              ) : (
-                <button
-                  key={iso}
-                  onClick={() => setSelected(iso)}
-                  aria-pressed={selected === iso}
-                  className={`relative mx-auto flex h-10 w-10 flex-col items-center justify-center rounded-md text-[13px] transition-colors hover:bg-surface-2 sm:h-11 sm:w-11 ${dayClasses(iso)} ${
-                    selected === iso ? 'outline outline-2 outline-peach' : ''
-                  } ${iso === today ? 'font-bold' : ''}`}
-                >
-                  <span className={iso === today ? 'text-peach' : ''}>
-                    {parseISODate(iso).getDate()}
-                  </span>
-                  {dayInfo.get(iso)?.ovulation && (
-                    <span className="absolute -right-0.5 -top-1">
-                      <OvulationMarker />
-                    </span>
-                  )}
-                  <span aria-hidden="true" className="absolute bottom-0.5 flex items-center gap-0.5">
-                    {(eventsByDate.get(iso)?.length ?? 0) > 0 && (
-                      <span className="h-1 w-1 rounded-full bg-plum" />
-                    )}
-                    {encountersByDate.has(iso) && <BombMarker />}
-                  </span>
-                </button>
+      <div className={`grid gap-6 ${panelVisible ? 'xl:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-1' : 'lg:grid-cols-[minmax(0,1fr)_320px]'}`}>
+        <MonthGrid
+          month={month}
+          onMonthChange={setMonth}
+          selected={selected}
+          onSelect={(iso) => {
+            setSelected(iso)
+            const d = parseISODate(iso)
+            if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1))
+          }}
+          cell={(iso) => {
+            const info = dayInfo.get(iso)
+            const events = eventsByDate.get(iso) ?? []
+            const hasEncounter = encountersByDate.has(iso)
+            return {
+              className: tint(iso),
+              corner: info?.ovulation ? <OvulationMarker /> : undefined,
+              label: [
+                info?.phase ? t(`phase.${info.phase}.name`) : '',
+                info?.actualPeriod ? t('calendar.legend.period') : info?.predictedPeriod ? t('calendar.legend.predictedPeriod') : '',
+                info?.fertile ? t('calendar.legend.fertile') : '',
+                events.length ? t('calendar.legend.event') : '',
+                hasEncounter ? t('calendar.legend.encounter') : '',
+              ]
+                .filter(Boolean)
+                .join(', '),
+              dots: (
+                <>
+                  {events.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-plum" />}
+                  {hasEncounter && <BombMarker />}
+                </>
               ),
-            )}
-          </div>
+              chips:
+                events.length > 0 || hasEncounter ? (
+                  <>
+                    {events.slice(0, 1).map((event, i) => (
+                      <CellChip key={i} tone="bg-plum-soft text-plum">
+                        <Heart size={10} className="shrink-0" />
+                        <span className="truncate">{event.label}</span>
+                      </CellChip>
+                    ))}
+                    {hasEncounter && (
+                      <CellChip tone="bg-peach-soft text-peach">
+                        <BombMarker />
+                      </CellChip>
+                    )}
+                  </>
+                ) : undefined,
+            }
+          }}
+          footer={
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <LegendItem swatch={<span className="h-3 w-3 rounded-[4px] bg-rose-soft ring-1 ring-inset ring-rose/50" />} label={t('calendar.legend.period')} />
+              <LegendItem
+                swatch={<span className="h-3 w-3 rounded-[4px] bg-[repeating-linear-gradient(135deg,var(--rose-soft)_0_3px,transparent_3px_5px)] ring-1 ring-inset ring-rose/30" />}
+                label={t('calendar.legend.predictedPeriod')}
+              />
+              <LegendItem swatch={<span className="h-3 w-3 rounded-[4px] bg-teal-soft" />} label={t('calendar.legend.fertile')} />
+              <LegendItem swatch={<OvulationMarker />} label={t('calendar.legend.ovulation')} />
+              <LegendItem swatch={<BombMarker />} label={t('calendar.legend.encounter')} />
+              <LegendItem swatch={<span className="h-2 w-2 rounded-full bg-plum" />} label={t('calendar.legend.event')} />
+            </div>
+          }
+        />
 
-          {/* Legend */}
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border pt-3 text-[11.5px] text-ink-2">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-rose-soft ring-1 ring-inset ring-rose/40" />
-              {t('calendar.legend.period')}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-rose-soft/50" />
-              {t('calendar.legend.predictedPeriod')}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-teal-soft" />
-              {t('calendar.legend.fertile')}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <OvulationMarker />
-              {t('calendar.legend.ovulation')}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <BombMarker />
-              {t('calendar.legend.encounter')}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-plum" />
-              {t('calendar.legend.event')}
-            </span>
-          </div>
-        </div>
-
-        {/* Selected day detail */}
-        <aside className="card p-4">
-          <h2 className="text-[14px] font-semibold text-ink">{formatDate(selected)}</h2>
+        <aside className="card h-fit p-5 lg:sticky lg:top-24">
+          <p className="eyebrow">{t('ui.calendar.dayAgenda')}</p>
+          <h2 className="mt-1 font-display text-[22px] font-medium leading-tight text-ink">
+            {formatFullDay(parseISODate(selected))}
+          </h2>
 
           {selectedInfo?.phase ? (
-            <div className="mt-2 space-y-1.5 text-[13px]">
-              <div className="flex items-center gap-2">
-                <Tag
-                  tone={
-                    selectedInfo.phase === 'MENSTRUATION'
-                      ? 'rose'
-                      : selectedInfo.phase === 'OVULATION'
-                        ? 'teal'
-                        : 'neutral'
-                  }
-                >
-                  {t(`phase.${selectedInfo.phase}.name`)}
-                </Tag>
+            <div
+              className="mt-4 rounded-[16px] p-4"
+              style={{ background: phaseTone[selectedInfo.phase].soft }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Tag tone={phaseTone[selectedInfo.phase].tag}>{t(`phase.${selectedInfo.phase}.name`)}</Tag>
                 {selectedInfo.cycleDay && (
-                  <span className="text-ink-3">
+                  <span className="text-[12.5px] font-medium text-ink-2">
                     {t('calendar.dayDetail.cycleDay', { day: selectedInfo.cycleDay })}
                   </span>
                 )}
               </div>
-              <p className="text-ink-2">{t(`phase.${selectedInfo.phase}.desc`)}</p>
-              {selectedInfo.fertile && (
-                <p className="text-teal">{t('calendar.legend.fertile')}</p>
-              )}
-              {selectedInfo.ovulation && (
-                <p className="flex items-center gap-1.5 text-teal">
-                  <OvulationMarker size="md" />
-                  {t('calendar.legend.ovulation')}
+              <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-2">{t(`phase.${selectedInfo.phase}.desc`)}</p>
+              {(selectedInfo.fertile || selectedInfo.ovulation) && (
+                <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-teal">
+                  {selectedInfo.ovulation && <OvulationMarker size="md" />}
+                  {selectedInfo.ovulation ? t('calendar.legend.ovulation') : t('calendar.legend.fertile')}
                 </p>
               )}
             </div>
           ) : (
-            <p className="mt-2 text-[13px] text-ink-3">{t('dashboard.noCycleData')}</p>
+            <p className="mt-4 text-[13.5px] text-ink-3">{t('dashboard.noCycleData')}</p>
           )}
 
-          <div className="mt-4 border-t border-border pt-3">
-            <h3 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-              {t('calendar.dayDetail.events')}
-            </h3>
-            {selectedEvents.length > 0 && (
-              <ul className="mt-1.5 space-y-1">
-                {selectedEvents.map((event, i) => (
-                  <li key={i} className="flex items-center gap-2 text-[13px] text-ink">
-                    <Heart size={12} className="text-plum" aria-hidden="true" />
-                    {event.label}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {selectedEncounters.length > 0 && (
-              <ul className="mt-1.5 space-y-1">
-                {selectedEncounters.map((encounter) => (
-                  <li key={encounter.id} className="flex items-start gap-2 text-[13px] text-ink">
-                    <BombMarker size="md" />
-                    <span>
-                      {t('calendar.legend.encounter')}
-                      {encounter.notes && (
-                        <span className="block text-[12px] text-ink-3">{encounter.notes}</span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="mt-5">
+            <h3 className="eyebrow">{t('calendar.dayDetail.events')}</h3>
+            <ul className="mt-2 space-y-2">
+              {selectedEvents.map((event, i) => (
+                <li key={i} className="flex items-center gap-2.5 rounded-[14px] bg-plum-soft px-3 py-2.5 text-[13.5px] font-medium text-plum">
+                  <Heart size={14} aria-hidden="true" />
+                  {event.label}
+                </li>
+              ))}
+              {selectedEncounters.map((encounter) => (
+                <li key={encounter.id} className="flex items-start gap-2.5 rounded-[14px] bg-peach-soft px-3 py-2.5 text-[13.5px] text-ink">
+                  <BombMarker size="md" />
+                  <span>
+                    {t('calendar.legend.encounter')}
+                    {encounter.notes && <span className="block text-[12.5px] text-ink-3">{encounter.notes}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
             {selectedEvents.length === 0 && selectedEncounters.length === 0 && (
-              <p className="mt-1.5 text-[13px] text-ink-3">{t('calendar.dayDetail.noEvents')}</p>
+              <p className="mt-2 text-[13.5px] text-ink-3">{t('calendar.dayDetail.noEvents')}</p>
             )}
           </div>
 
           {selected <= today && (
-            <button
+            <Button
+              variant="soft"
+              size="sm"
+              className="mt-5 !bg-rose-soft !text-rose"
+              icon={<Droplet size={14} />}
               onClick={() => setLogOpen(true)}
-              className="mt-4 flex items-center gap-1.5 text-[13px] font-medium text-rose hover:underline"
             >
-              <Droplet size={13} aria-hidden="true" />
               {t('calendar.dayDetail.logPeriodHere')}
-            </button>
+            </Button>
           )}
 
           {predictions && (
-            <p className="mt-4 border-t border-border pt-3 text-[11px] leading-snug text-ink-3">
+            <p className="mt-5 border-t border-border pt-3 text-[11.5px] leading-snug text-ink-3">
               {t('cycle.disclaimer.estimate')} {t('cycle.disclaimer.notContraception')}
             </p>
           )}

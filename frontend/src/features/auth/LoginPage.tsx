@@ -69,7 +69,7 @@ export function LoginPage() {
       </p>
       <p className="mt-5 text-[13.5px] text-ink-2">
         {t('auth.noAccount')}{' '}
-        <Link to="/register" className="font-medium text-peach hover:underline">
+        <Link to="/register" className="font-medium text-accent hover:underline">
           {t('auth.registerLink')}
         </Link>
       </p>

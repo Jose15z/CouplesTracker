@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { PointerEvent } from 'react'
+import { motion } from 'motion/react'
 
 /** Container width via ResizeObserver so SVG text stays crisp at any size. */
 function useWidth() {
@@ -72,7 +73,7 @@ export function LineChart({
     return d
   }
 
-  const onMove = (e: MouseEvent<SVGSVGElement>) => {
+  const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     const px = e.clientX - rect.left
     const idx = Math.round(((px - pad.left) / innerW) * (n - 1))
@@ -91,9 +92,10 @@ export function LineChart({
         height={height}
         role="img"
         aria-label={ariaLabel}
-        onMouseMove={onMove}
-        onMouseLeave={() => setHover(null)}
-        className="block"
+        onPointerMove={onMove}
+        onPointerDown={onMove}
+        onPointerLeave={() => setHover(null)}
+        className="block touch-pan-y"
       >
         {gridValues.map((v) => (
           <g key={v}>
@@ -134,18 +136,25 @@ export function LineChart({
         )}
         {series.map((s) => (
           <g key={s.key}>
-            <path
+            <motion.path
+              key={pathFor(s.values)}
               d={pathFor(s.values)}
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               fill="none"
               stroke={s.color}
-              strokeWidth={2}
+              strokeWidth={2.25}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
             {s.values.map((v, i) =>
               v === null ? null : (
-                <circle
+                <motion.circle
                   key={i}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 + i * 0.004 }}
                   cx={x(i)}
                   cy={y(v)}
                   r={hover === i ? 5 : 3.5}
@@ -160,7 +169,7 @@ export function LineChart({
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute top-0 w-[150px] rounded-lg border border-border bg-surface px-2.5 py-2 text-[11.5px] shadow-raised"
+          className="pointer-events-none absolute top-0 w-[150px] rounded-[12px] border border-border bg-surface px-3 py-2 text-[11.5px] shadow-raised"
           style={{ left: tooltipLeft }}
         >
           <p className="font-medium text-ink">{formatDate(dates[hover])}</p>
@@ -225,7 +234,17 @@ export function BarChart({ items, color, height = 160, ariaLabel }: BarChartProp
               onMouseLeave={() => setHover(null)}
             >
               <rect x={cx - slot / 2} y={pad.top} width={slot} height={innerH} fill="transparent" />
-              {h > 0 && <path d={d} fill={color} opacity={hover === null || hover === i ? 1 : 0.55} />}
+              {h > 0 && (
+                <motion.path
+                  d={d}
+                  fill={color}
+                  opacity={hover === null || hover === i ? 1 : 0.55}
+                  style={{ transformBox: 'fill-box', transformOrigin: 'bottom' }}
+                  initial={{ scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                />
+              )}
               <text
                 x={cx}
                 y={top - 6}

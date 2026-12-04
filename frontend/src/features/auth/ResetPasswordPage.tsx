@@ -48,7 +48,7 @@ export function ResetPasswordPage() {
       <AuthLayout title={t('auth.resetTitle')}>
         <p className="text-[13.5px] leading-relaxed text-ink-2">{t('auth.resetMissingToken')}</p>
         <p className="mt-5 text-[13.5px] text-ink-2">
-          <Link to="/forgot-password" className="font-medium text-peach hover:underline">
+          <Link to="/forgot-password" className="font-medium text-accent hover:underline">
             {t('auth.forgotTitle')}
           </Link>
         </p>
@@ -61,12 +61,12 @@ export function ResetPasswordPage() {
       {done ? (
         <div className="space-y-4">
           <div className="flex items-start gap-3 rounded-md border border-border bg-surface p-4">
-            <KeyRound size={18} className="mt-0.5 shrink-0 text-peach" aria-hidden="true" />
+            <KeyRound size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
             <p className="text-[13.5px] leading-relaxed text-ink-2">{t('auth.resetDone')}</p>
           </div>
           <Link
             to="/login"
-            className="inline-flex h-9 items-center rounded-md bg-peach px-3.5 text-[13.5px] font-medium text-on-peach hover:bg-peach-strong"
+            className="inline-flex h-9 items-center rounded-md bg-accent px-3.5 text-[13.5px] font-medium text-on-accent hover:bg-accent-strong"
           >
             {t('auth.loginAction')}
           </Link>

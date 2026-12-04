@@ -338,7 +338,7 @@ export function SettingsPage() {
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t('settings.plan')}</h2>
           {billing && (
-            <Tag tone={billing.plan === 'PRO' ? 'peach' : 'neutral'}>
+            <Tag tone={billing.plan === 'PRO' ? 'accent' : 'neutral'}>
               {billing.plan === 'PRO' ? t('settings.planPro') : t('settings.planFree')}
             </Tag>
           )}

@@ -98,7 +98,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-5 text-[13.5px] text-ink-2">
         {t('auth.hasAccount')}{' '}
-        <Link to="/login" className="font-medium text-peach hover:underline">
+        <Link to="/login" className="font-medium text-accent hover:underline">
           {t('auth.loginLink')}
         </Link>
       </p>
