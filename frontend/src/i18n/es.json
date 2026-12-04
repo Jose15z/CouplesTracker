@@ -1176,6 +1176,15 @@
       "prev": "Mes anterior",
       "next": "Mes siguiente",
       "dayAgenda": "Agenda del día"
+    },
+    "landing": {
+      "badge": "Con el consentimiento de los dos, siempre"
+    },
+    "partners": {
+      "noDate": "Sin fecha de inicio todavía",
+      "age_one": "{{count}} año",
+      "age_other": "{{count}} años",
+      "manage": "Gestiona este registro"
     }
   }
 }

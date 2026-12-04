@@ -58,7 +58,7 @@ export function LoginPage() {
             required
           />
         </Field>
-        <Button type="submit" disabled={busy || !identifier || !password} className="w-full">
+        <Button type="submit" size="lg" disabled={busy || !identifier || !password} className="w-full">
           {busy ? t('auth.loggingIn') : t('auth.loginAction')}
         </Button>
       </form>

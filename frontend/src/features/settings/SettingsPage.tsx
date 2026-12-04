@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  BarChart3,
   Camera,
   ChevronRight,
+  Clock,
+  SmilePlus,
   CreditCard,
   Download,
   LogOut,
@@ -139,15 +142,50 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <PageHeader title={t('settings.title')} description={t('settings.account')} />
+    <div className="space-y-6 md:space-y-8">
+      <PageHeader title={t('nav.profile')} description={t('settings.account')} />
 
+      {/* Identity */}
+      <section className="hero-surface flex flex-col gap-5 p-6 md:flex-row md:items-center md:p-8">
+        <Avatar emoji={user.avatarEmoji} name={user.displayName} size="xl" imageUrl={avatarUrl} ring />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[30px] font-medium leading-tight">{user.displayName}</p>
+          <p className="mt-0.5 truncate text-[14px] text-hero-ink/70">
+            @{user.username} · {user.email}
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <Tag tone={user.plan === 'PRO' ? 'accent' : 'neutral'}>
+              {user.plan === 'PRO' ? t('settings.planPro') : t('settings.planFree')}
+            </Tag>
+            <Tag>{t(`situation.${user.relationshipSituation}`)}</Tag>
+          </div>
+        </div>
+      </section>
+
+      {/* Phones reach these through the profile tab */}
+      <nav aria-label={t('nav.groupInsights')} className="card divide-y divide-border md:hidden">
+        {[
+          { to: '/stats', icon: BarChart3, label: t('nav.stats') },
+          { to: '/leaderboard', icon: Trophy, label: t('nav.leaderboard') },
+          { to: '/history', icon: Clock, label: t('nav.history') },
+          { to: '/check-in', icon: SmilePlus, label: t('nav.checkin') },
+        ].map(({ to, icon: Icon, label }) => (
+          <Link key={to} to={to} className="flex min-h-14 items-center gap-3 px-5 active:bg-surface-2">
+            <Icon size={18} className="text-ink-3" aria-hidden="true" />
+            <span className="flex-1 text-[15px] font-medium text-ink">{label}</span>
+            <ChevronRight size={16} className="text-ink-3" aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
+
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <div className="space-y-5">
       {/* Profile */}
-      <section className="card p-4 sm:p-5">
-        <h2 className="text-[15px] font-semibold text-ink">{t('settings.profile')}</h2>
+      <section className="card p-5 md:p-6">
+        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.profile')}</h2>
 
         {/* Profile photo */}
-        <div className="mt-3 flex items-center gap-4">
+        <div className="mt-4 flex items-center gap-4">
           <Avatar
             emoji={user.avatarEmoji}
             name={user.displayName}
@@ -250,13 +288,13 @@ export function SettingsPage() {
       </section>
 
       {/* Appearance & language */}
-      <section className="card p-4 sm:p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-ink">{t('settings.language')}</h2>
+      <section className="card p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.language')}</h2>
           <LanguageToggle />
         </div>
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-          <h2 className="text-[15px] font-semibold text-ink">{t('settings.theme')}</h2>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.theme')}</h2>
           <SegmentedControl
             ariaLabel={t('settings.theme')}
             options={[
@@ -271,10 +309,10 @@ export function SettingsPage() {
       </section>
 
       {/* Links: leaderboard config + privacy */}
-      <section className="divide-y divide-border card">
+      <section className="card divide-y divide-border overflow-hidden">
         <Link
           to="/leaderboard"
-          className="flex items-center gap-3 px-4 py-3.5 hover:bg-surface-2 sm:px-5"
+          className="flex min-h-14 items-center gap-3 px-5 hover:bg-surface-2"
         >
           <Trophy size={16} className="text-ink-3" aria-hidden="true" />
           <span className="flex-1 text-[14px] font-medium text-ink">
@@ -284,7 +322,7 @@ export function SettingsPage() {
         </Link>
         <Link
           to="/privacy"
-          className="flex items-center gap-3 px-4 py-3.5 hover:bg-surface-2 sm:px-5"
+          className="flex min-h-14 items-center gap-3 px-5 hover:bg-surface-2"
         >
           <ShieldCheck size={16} className="text-ink-3" aria-hidden="true" />
           <span className="flex-1 text-[14px] font-medium text-ink">
@@ -294,9 +332,11 @@ export function SettingsPage() {
         </Link>
       </section>
 
+      </div>
+      <div className="space-y-5">
       {/* Password */}
-      <section className="card p-4 sm:p-5">
-        <h2 className="text-[15px] font-semibold text-ink">{t('settings.password')}</h2>
+      <section className="card p-5 md:p-6">
+        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.password')}</h2>
         <div className="mt-3 space-y-4">
           <Field label={t('settings.currentPassword')} htmlFor="settings-current-password">
             <Input
@@ -334,9 +374,9 @@ export function SettingsPage() {
       </section>
 
       {/* Plan & billing */}
-      <section className="card p-4 sm:p-5">
+      <section className="card p-5 md:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t('settings.plan')}</h2>
+          <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.plan')}</h2>
           {billing && (
             <Tag tone={billing.plan === 'PRO' ? 'accent' : 'neutral'}>
               {billing.plan === 'PRO' ? t('settings.planPro') : t('settings.planFree')}
@@ -387,8 +427,8 @@ export function SettingsPage() {
       </section>
 
       {/* Reminders (Web Push) */}
-      <section className="card p-4 sm:p-5">
-        <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t('settings.reminders')}</h2>
+      <section className="card p-5 md:p-6">
+        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.reminders')}</h2>
         {!pushSupported() ? (
           <p className="mt-2 text-[13px] leading-relaxed text-ink-3">{t('settings.remindersUnsupported')}</p>
         ) : pushConfig && !pushConfig.enabled ? (
@@ -438,8 +478,8 @@ export function SettingsPage() {
       </section>
 
       {/* Sessions, data portability, deletion */}
-      <section className="card p-4 sm:p-5">
-        <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t('settings.security')}</h2>
+      <section className="card p-5 md:p-6">
+        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.security')}</h2>
         <div className="mt-3 divide-y divide-border">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="min-w-0">
@@ -501,6 +541,9 @@ export function SettingsPage() {
         </div>
       </section>
 
+      </div>
+      </div>
+
       <Sheet open={deleteOpen} onClose={() => setDeleteOpen(false)} title={t('settings.deleteAccount')}>
         <div className="space-y-4">
           <p className="text-[13.5px] leading-relaxed text-ink-2">{t('settings.deleteAccountBody')}</p>
@@ -537,7 +580,7 @@ export function SettingsPage() {
       </Sheet>
 
       {/* Account */}
-      <section className="flex items-center justify-between card px-4 py-3.5 sm:px-5">
+      <section className="card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
           <p className="text-[14px] font-medium text-ink">{user.displayName}</p>
           <p className="text-[12.5px] text-ink-3">{user.email}</p>

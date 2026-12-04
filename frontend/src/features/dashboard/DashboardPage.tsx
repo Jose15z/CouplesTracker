@@ -24,8 +24,8 @@ import {
   StatsWidget,
   TodayWidget,
   UpcomingWidget,
-  useQuickActions,
 } from './widgets'
+import { useQuickActions } from './dashboardData'
 import type { DashboardPartner } from '../../lib/types'
 
 function greetingKey(): string {

@@ -5,7 +5,7 @@ import { useUpdateProfile } from '../../lib/queries'
 
 /** ES / EN switch. Persists to the profile when logged in. */
 export function LanguageToggle() {
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation()
   const { user, refreshUser } = useAuth()
   const updateProfile = useUpdateProfile()
   const current = i18n.language?.startsWith('en') ? 'en' : 'es'
@@ -19,14 +19,19 @@ export function LanguageToggle() {
   }
 
   return (
-    <div className="inline-flex overflow-hidden rounded-md border border-border text-[12px] font-medium">
+    <div
+      role="group"
+      aria-label={t('settings.language')}
+      className="inline-flex rounded-full border border-border bg-surface-2 p-0.5 text-[12.5px] font-semibold"
+    >
       {(['es', 'en'] as const).map((lang) => (
         <button
+          type="button"
           key={lang}
           onClick={() => change(lang)}
           aria-pressed={current === lang}
-          className={`px-2.5 py-1.5 uppercase transition-colors ${
-            current === lang ? 'bg-surface-2 text-ink' : 'bg-surface text-ink-3 hover:text-ink'
+          className={`h-8 min-w-10 rounded-full px-3 uppercase transition-colors ${
+            current === lang ? 'bg-surface text-ink shadow-card' : 'text-ink-3 hover:text-ink'
           }`}
         >
           {lang}

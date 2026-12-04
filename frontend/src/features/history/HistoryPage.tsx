@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Avatar } from '../../components/ui/Avatar'
 import { Tag } from '../../components/ui/Tag'
+import { InsightsNav } from '../../app/InsightsNav'
 import { formatDate, formatDuration } from '../../lib/dates'
 
 export function HistoryPage() {
@@ -15,27 +16,28 @@ export function HistoryPage() {
   if (isLoading) return <PageLoader />
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="space-y-6 md:space-y-8">
+      <InsightsNav />
       <PageHeader title={t('history.title')} description={t('history.subtitle')} />
 
       {!partners || partners.length === 0 ? (
         <div className="card">
           <EmptyState
-            icon={<Clock size={28} strokeWidth={1.5} />}
+            icon={<Clock size={26} strokeWidth={1.6} />}
             title={t('history.empty.title')}
             body={t('history.empty.body')}
           />
         </div>
       ) : (
-        <ul className="divide-y divide-border card">
+        <ul className="card max-w-3xl divide-y divide-border">
           {partners.map((partner) => {
             const rel = partner.relationship
             return (
-              <li key={partner.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-                <Avatar emoji={partner.avatarEmoji} name={partner.name} size="sm" />
+              <li key={partner.id} className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+                <Avatar emoji={partner.avatarEmoji} name={partner.name} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className={`text-[14px] font-medium ${partner.deleted ? 'text-ink-3 line-through' : 'text-ink'}`}>
+                    <span className={`text-[15px] font-medium ${partner.deleted ? 'text-ink-3 line-through' : 'text-ink'}`}>
                       {partner.name}
                     </span>
                     {rel && (

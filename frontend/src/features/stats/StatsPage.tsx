@@ -1,68 +1,50 @@
 import { useTranslation } from 'react-i18next'
-import { BarChart3, Flame, Gem, Info } from 'lucide-react'
+import { motion } from 'motion/react'
+import { BarChart3, Flame, Gem, Info, Trophy } from 'lucide-react'
 import { useStats, useXp } from '../../lib/queries'
 import { PageLoader } from '../../components/ui/Spinner'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Tag } from '../../components/ui/Tag'
+import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
+import { ProgressRing } from '../../components/ui/ProgressRing'
+import { InsightsNav } from '../../app/InsightsNav'
 import { formatDuration } from '../../lib/dates'
 import type { XpSummary } from '../../lib/types'
 
 function XpCard({ xp }: { xp: XpSummary }) {
   const { t, i18n } = useTranslation()
-
   const loyaltyMultiplier = 1 + 0.05 * Math.min(Math.max(xp.loyaltyStreak - 1, 0), 10)
-  const progressPct = Math.min(100, Math.round((xp.xpIntoLevel / xp.xpForNextLevel) * 100))
+  const progress = xp.xpIntoLevel / Math.max(1, xp.xpForNextLevel)
   const fmt = (value: number) =>
     value.toLocaleString(i18n.language?.startsWith('en') ? 'en-US' : 'es-ES', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
+  const maxXp = Math.max(1, ...xp.breakdown.map((r) => r.xp))
 
   return (
-    <section className="card p-4 sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-          {t('xp.sectionTitle')}
-        </h2>
-        <span className="text-[13px] font-semibold text-ink">
-          {t('xp.totalXp', { xp: xp.totalXp })}
-        </span>
-      </div>
-
-      {xp.encountersCount === 0 ? (
-        <p className="mt-2 text-[13px] text-ink-3">{t('xp.empty')}</p>
-      ) : (
-        <>
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[16px] font-semibold tabular-nums text-accent">
-              {xp.level}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-ink">{t(xp.titleKey)}</p>
-              <p className="text-[12.5px] text-ink-3">
-                {t('xp.encounters', { count: xp.encountersCount })}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3">
-            <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-              <div
-                className="h-full rounded-full bg-accent transition-[width]"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <p className="mt-1 text-[11.5px] text-ink-3">
-              {t('xp.progress', {
-                current: xp.xpIntoLevel,
-                needed: xp.xpForNextLevel,
-                next: xp.level + 1,
-              })}
+    <section className="hero-surface p-6 md:p-8">
+      <div className="flex flex-col gap-6 md:flex-row md:items-center">
+        <ProgressRing value={progress} size={132} stroke={10} color="var(--peach)" track="color-mix(in srgb, var(--surface) 70%, transparent)" label={t('xp.progress', { current: xp.xpIntoLevel, needed: xp.xpForNextLevel, next: xp.level + 1 })}>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-hero-ink/60">{t('dashboard.kpi.level')}</span>
+          <span className="font-display text-[44px] font-medium leading-none">
+            <AnimatedNumber value={xp.level} />
+          </span>
+        </ProgressRing>
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow !text-hero-ink/60">{t('xp.sectionTitle')}</p>
+          <p className="mt-1.5 font-display text-[30px] font-medium leading-tight">{t(xp.titleKey)}</p>
+          <p className="mt-1 text-[14px] text-hero-ink/75">
+            <AnimatedNumber value={xp.totalXp} className="font-semibold text-hero-ink" /> XP ·{' '}
+            {t('xp.encounters', { count: xp.encountersCount })}
+          </p>
+          {xp.encountersCount > 0 && (
+            <p className="mt-1 text-[12.5px] text-hero-ink/60">
+              {t('xp.progress', { current: xp.xpIntoLevel, needed: xp.xpForNextLevel, next: xp.level + 1 })}
             </p>
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          )}
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {xp.exclusiveBonusActive && (
               <Tag tone="plum">
                 <Gem size={11} aria-hidden="true" />
@@ -70,7 +52,7 @@ function XpCard({ xp }: { xp: XpSummary }) {
               </Tag>
             )}
             {xp.loyaltyStreak > 1 && (
-              <Tag tone="accent">
+              <Tag tone="peach">
                 <Flame size={11} aria-hidden="true" />
                 {xp.loyaltyPartnerName
                   ? t('xp.streakWith', { count: xp.loyaltyStreak, name: xp.loyaltyPartnerName })
@@ -78,43 +60,50 @@ function XpCard({ xp }: { xp: XpSummary }) {
               </Tag>
             )}
             {xp.badges.map((badge) => (
-              <Tag key={badge}>{t(badge)}</Tag>
+              <Tag key={badge} tone="accent">
+                <Trophy size={11} aria-hidden="true" />
+                {t(badge)}
+              </Tag>
             ))}
           </div>
+        </div>
+      </div>
 
-          {xp.breakdown.length > 0 && (
-            <div className="mt-4 border-t border-border pt-3">
-              <h3 className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
-                {t('xp.breakdown')}
-              </h3>
-              <ul className="mt-1.5 space-y-1">
-                {xp.breakdown.map((row) => (
-                  <li
-                    key={row.partnerId}
-                    className="flex items-baseline justify-between gap-3 text-[13px]"
-                  >
-                    <span className="min-w-0 truncate text-ink-2">
-                      {row.partnerName ?? t('agenda.unknownPartner')}
-                      <span className="text-ink-3">
-                        {' '}
-                        · {t('xp.encounters', { count: row.encounters })}
-                      </span>
-                    </span>
-                    <span className="font-semibold text-ink">{row.xp} XP</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+      {xp.encountersCount === 0 && <p className="mt-5 text-[14px] text-hero-ink/75">{t('xp.empty')}</p>}
+
+      {xp.breakdown.length > 0 && (
+        <div className="mt-7 rounded-[18px] bg-surface/70 p-4 backdrop-blur md:p-5">
+          <h3 className="eyebrow">{t('xp.breakdown')}</h3>
+          <ul className="mt-3 space-y-3">
+            {xp.breakdown.map((row, i) => (
+              <li key={row.partnerId}>
+                <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+                  <span className="min-w-0 truncate text-ink">
+                    {row.partnerName ?? t('agenda.unknownPartner')}
+                    <span className="text-ink-3"> · {t('xp.encounters', { count: row.encounters })}</span>
+                  </span>
+                  <span className="font-semibold tabular-nums text-ink">{row.xp} XP</span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                  <motion.div
+                    className="h-full rounded-full bg-peach"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(row.xp / maxXp) * 100}%` }}
+                    transition={{ duration: 0.9, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
-      <details className="mt-4 border-t border-border pt-3">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[12.5px] font-medium text-ink-2 hover:text-ink">
-          <Info size={12} aria-hidden="true" />
+      <details className="mt-5 text-ink">
+        <summary className="flex h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-hero-ink/75 hover:text-hero-ink">
+          <Info size={14} aria-hidden="true" />
           {t('xp.how.title')}
         </summary>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px] leading-relaxed text-ink-3">
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed text-hero-ink/70">
           <li>{t('xp.how.base')}</li>
           <li>{t('xp.how.age')}</li>
           <li>{t('xp.how.weight')}</li>
@@ -123,9 +112,24 @@ function XpCard({ xp }: { xp: XpSummary }) {
           <li>{t('xp.how.note')}</li>
         </ul>
       </details>
-
-      <p className="mt-3 text-[11px] text-ink-3">{t('xp.private')}</p>
+      <p className="mt-3 text-[11.5px] text-hero-ink/60">{t('xp.private')}</p>
     </section>
+  )
+}
+
+function StatTile({ label, value, index }: { label: string; value: number; index: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.05 * index, duration: 0.35 }}
+      className="card p-4 md:p-5"
+    >
+      <p className="text-[12.5px] text-ink-3">{label}</p>
+      <p className="mt-2 font-display text-[34px] font-medium leading-none text-ink">
+        <AnimatedNumber value={value} />
+      </p>
+    </motion.div>
   )
 }
 
@@ -137,53 +141,58 @@ export function StatsPage() {
   if (isLoading) return <PageLoader />
   if (!stats) return null
 
-  const rows: { label: string; value: string }[] = [
-    { label: t('stats.partnersRegistered'), value: String(stats.partnersRegistered) },
-    { label: t('stats.uniquePartners'), value: String(stats.uniquePartners) },
-    { label: t('stats.activeRelationships'), value: String(stats.activeRelationships) },
-    { label: t('stats.serious'), value: String(stats.seriousRelationships) },
-    { label: t('stats.casual'), value: String(stats.casualRelationships) },
-    {
-      label: t('stats.longest'),
-      value: stats.longestRelationship
-        ? `${formatDuration(stats.longestRelationship)}${
-            stats.longestRelationshipPartnerName
-              ? ` (${t('stats.withName', { name: stats.longestRelationshipPartnerName })})`
-              : ''
-          }`
-        : '—',
-    },
-    { label: t('stats.milestones'), value: String(stats.milestonesCount) },
-    { label: t('stats.situation'), value: t(`situation.${stats.situation}`) },
-    {
-      label: t('stats.leaderboardPosition'),
-      value: stats.leaderboardRank ? `#${stats.leaderboardRank}` : t('stats.noRank'),
-    },
+  const tiles = [
+    { label: t('stats.partnersRegistered'), value: stats.partnersRegistered },
+    { label: t('stats.uniquePartners'), value: stats.uniquePartners },
+    { label: t('stats.activeRelationships'), value: stats.activeRelationships },
+    { label: t('stats.serious'), value: stats.seriousRelationships },
+    { label: t('stats.casual'), value: stats.casualRelationships },
+    { label: t('stats.milestones'), value: stats.milestonesCount },
   ]
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="space-y-6 md:space-y-8">
+      <InsightsNav />
       <PageHeader title={t('stats.title')} description={t('stats.private')} />
 
       {xp && <XpCard xp={xp} />}
 
       {stats.partnersRegistered === 0 ? (
         <div className="card">
-          <EmptyState
-            icon={<BarChart3 size={28} strokeWidth={1.5} />}
-            title={t('stats.title')}
-            body={t('stats.empty')}
-          />
+          <EmptyState icon={<BarChart3 size={26} strokeWidth={1.6} />} title={t('stats.title')} body={t('stats.empty')} />
         </div>
       ) : (
-        <dl className="divide-y divide-border card">
-          {rows.map((row) => (
-            <div key={row.label} className="flex items-baseline justify-between gap-4 px-4 py-3 sm:px-5">
-              <dt className="text-[13.5px] text-ink-2">{row.label}</dt>
-              <dd className="text-right text-[14px] font-semibold text-ink">{row.value}</dd>
+        <>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {tiles.map((tile, i) => (
+              <StatTile key={tile.label} label={tile.label} value={tile.value} index={i} />
+            ))}
+          </div>
+          <dl className="card divide-y divide-border">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4">
+              <dt className="text-[14px] text-ink-2">{t('stats.longest')}</dt>
+              <dd className="text-right text-[14.5px] font-semibold text-ink">
+                {stats.longestRelationship
+                  ? `${formatDuration(stats.longestRelationship)}${
+                      stats.longestRelationshipPartnerName
+                        ? ` (${t('stats.withName', { name: stats.longestRelationshipPartnerName })})`
+                        : ''
+                    }`
+                  : '—'}
+              </dd>
             </div>
-          ))}
-        </dl>
+            <div className="flex items-baseline justify-between gap-4 px-5 py-4">
+              <dt className="text-[14px] text-ink-2">{t('stats.situation')}</dt>
+              <dd className="text-[14.5px] font-semibold text-ink">{t(`situation.${stats.situation}`)}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 px-5 py-4">
+              <dt className="text-[14px] text-ink-2">{t('stats.leaderboardPosition')}</dt>
+              <dd className="text-[14.5px] font-semibold text-ink">
+                {stats.leaderboardRank ? `#${stats.leaderboardRank}` : t('stats.noRank')}
+              </dd>
+            </div>
+          </dl>
+        </>
       )}
     </div>
   )

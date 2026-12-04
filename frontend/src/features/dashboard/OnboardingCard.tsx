@@ -72,7 +72,7 @@ export function OnboardingCard({ dashboard }: { dashboard: Dashboard }) {
           onClick={dismiss}
           aria-label={t('onboarding.dismiss')}
           title={t('onboarding.dismiss')}
-          className="rounded-md p-1.5 text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+          className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
         >
           <X size={14} />
         </button>
@@ -88,7 +88,7 @@ export function OnboardingCard({ dashboard }: { dashboard: Dashboard }) {
           <li key={step.key}>
             <Link
               to={step.to}
-              className={`flex items-center gap-3 px-5 py-2.5 text-[13.5px] transition-colors hover:bg-surface-2 ${
+              className={`flex min-h-12 items-center gap-3 px-5 py-3 text-[14px] transition-colors hover:bg-surface-2 ${
                 step.done ? 'text-ink-3' : 'text-ink'
               }`}
             >

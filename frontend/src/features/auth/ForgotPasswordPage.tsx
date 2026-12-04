@@ -63,7 +63,7 @@ export function ForgotPasswordPage() {
                 required
               />
             </Field>
-            <Button type="submit" disabled={busy || !email.trim()} className="w-full">
+            <Button type="submit" size="lg" disabled={busy || !email.trim()} className="w-full">
               {busy ? t('common.saving') : t('auth.forgotAction')}
             </Button>
           </form>

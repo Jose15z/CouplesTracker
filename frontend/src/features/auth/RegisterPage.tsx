@@ -92,7 +92,7 @@ export function RegisterPage() {
             required
           />
         </Field>
-        <Button type="submit" disabled={busy || !valid} className="w-full">
+        <Button type="submit" size="lg" disabled={busy || !valid} className="w-full">
           {busy ? t('common.saving') : t('auth.registerAction')}
         </Button>
       </form>

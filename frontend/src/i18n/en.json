@@ -1176,6 +1176,15 @@
       "prev": "Previous month",
       "next": "Next month",
       "dayAgenda": "Day agenda"
+    },
+    "landing": {
+      "badge": "Always with both people's consent"
+    },
+    "partners": {
+      "noDate": "No start date yet",
+      "age_one": "{{count}} year old",
+      "age_other": "{{count}} years old",
+      "manage": "Manage this record"
     }
   }
 }

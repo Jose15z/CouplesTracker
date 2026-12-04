@@ -54,7 +54,7 @@ export function LinkedAccountSection({ partner }: { partner: Partner }) {
   return (
     <section>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold tracking-tight text-ink">
+        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">
           {t('link.sectionTitle')}
         </h2>
         {partner.linked ? (

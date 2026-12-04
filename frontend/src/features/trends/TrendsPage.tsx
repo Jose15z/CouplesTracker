@@ -6,6 +6,8 @@ import { PageLoader } from '../../components/ui/Spinner'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
+import { AnimatedNumber } from '../../components/ui/AnimatedNumber'
+import { InsightsNav } from '../../app/InsightsNav'
 import i18n from '../../i18n'
 import { formatDate, parseISODate } from '../../lib/dates'
 import { BarChart, LineChart } from './charts'
@@ -15,11 +17,13 @@ import type { Trends } from '../../lib/types'
 const ME = 'var(--chart-me)'
 const PARTNER = 'var(--chart-partner)'
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, decimals = 0 }: { label: string; value: number | null; decimals?: number }) {
   return (
-    <div className="card px-4 py-3">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-3">{label}</p>
-      <p className="mt-1 text-[20px] font-semibold tracking-tight tabular-nums text-ink">{value}</p>
+    <div className="card p-4 md:p-5">
+      <p className="text-[12.5px] text-ink-3">{label}</p>
+      <p className="mt-2 font-display text-[32px] font-medium leading-none text-ink">
+        {value === null ? '—' : <AnimatedNumber value={value} decimals={decimals} />}
+      </p>
     </div>
   )
 }
@@ -34,9 +38,9 @@ function ChartCard({
   children: React.ReactNode
 }) {
   return (
-    <section className="card p-4">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[13px] font-semibold text-ink">{title}</h2>
+    <section className="card p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
         {legend && legend.length > 1 && (
           <ul className="flex items-center gap-3 text-[11.5px] text-ink-2">
             {legend.map((s) => (
@@ -73,7 +77,7 @@ function DataTable({ trends }: { trends: Trends }) {
   if (rows.length === 0) return null
   const cell = (v: number | null) => (v === null ? '—' : String(v))
   return (
-    <details className="card p-4">
+    <details className="card p-5">
       <summary className="cursor-pointer text-[13px] font-medium text-ink-2 hover:text-ink">
         {t('trends.checkIns')} · {rows.length}
       </summary>
@@ -131,10 +135,10 @@ export function TrendsPage() {
   const moodSeries = trends.partnerCheckIns > 0 ? [me((d) => d.myMood), partnerMood] : [me((d) => d.myMood)]
   const encountersTotal = trends.encountersByMonth.reduce((sum, m) => sum + m.count, 0)
   const empty = trends.myCheckIns === 0 && trends.partnerCheckIns === 0 && encountersTotal === 0
-  const fmt = (v: number | null) => (v === null ? '—' : v.toFixed(1))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 md:space-y-8">
+      <InsightsNav />
       <PageHeader
         title={t('trends.title')}
         description={t('trends.subtitle')}
@@ -155,20 +159,21 @@ export function TrendsPage() {
       {empty ? (
         <div className="card">
           <EmptyState
-            icon={<TrendingUp size={22} strokeWidth={1.5} />}
+            icon={<TrendingUp size={26} strokeWidth={1.6} />}
             title={t('trends.title')}
             body={t('trends.empty')}
           />
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label={t('trends.checkIns')} value={String(trends.myCheckIns)} />
-            <Stat label={t('trends.partner')} value={String(trends.partnerCheckIns)} />
-            <Stat label={`${t('trends.average')} · ${t('trends.mood')}`} value={fmt(trends.myMoodAverage)} />
+          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+            <Stat label={t('trends.checkIns')} value={trends.myCheckIns} />
+            <Stat label={t('trends.partner')} value={trends.partnerCheckIns} />
+            <Stat label={`${t('trends.average')} · ${t('trends.mood')}`} value={trends.myMoodAverage} decimals={1} />
             <Stat
               label={`${t('trends.average')} · ${t('trends.satisfaction')}`}
-              value={fmt(trends.mySatisfactionAverage)}
+              value={trends.mySatisfactionAverage}
+              decimals={1}
             />
           </div>
 

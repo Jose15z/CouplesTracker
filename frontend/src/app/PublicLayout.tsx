@@ -1,13 +1,13 @@
 import { Link, Outlet } from 'react-router-dom'
 import { LanguageToggle } from '../features/settings/LanguageToggle'
+import { Logo } from '../components/ui/Logo'
 
 /** Wordmark + language switch shared by the pages anyone can open logged out. */
 export function PublicHeader() {
   return (
-    <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
-      <Link to="/" className="flex items-center gap-2">
-        <span className="text-[20px]" aria-hidden="true">🍑</span>
-        <span className="font-display text-[16px] font-semibold text-ink">Couples Tracker</span>
+    <header className="pt-safe mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
+      <Link to="/" aria-label="Couples Tracker">
+        <Logo />
       </Link>
       <LanguageToggle />
     </header>
@@ -18,7 +18,7 @@ export function PublicLayout() {
   return (
     <div className="min-h-dvh">
       <PublicHeader />
-      <main className="mx-auto max-w-3xl px-5 pb-16 pt-4">
+      <main className="mx-auto max-w-3xl px-5 pb-16 pt-4 md:px-8">
         <Outlet />
       </main>
     </div>

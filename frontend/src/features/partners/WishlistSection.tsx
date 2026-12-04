@@ -34,7 +34,7 @@ export function WishlistSection({ partnerId }: { partnerId: string }) {
 
   return (
     <section>
-      <h2 className="text-[15px] font-semibold tracking-tight text-ink">{t('wishlist.title')}</h2>
+      <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('wishlist.title')}</h2>
       <p className="mt-0.5 text-[12px] text-ink-3">{t('wishlist.hint')}</p>
 
       <form onSubmit={submit} className="mt-3 flex gap-2">
@@ -82,7 +82,7 @@ export function WishlistSection({ partnerId }: { partnerId: string }) {
                   href={wish.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-md p-1 text-ink-3 hover:bg-surface-2 hover:text-ink"
+                  className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-surface-2 hover:text-ink"
                   aria-label={wish.url}
                 >
                   <ExternalLink size={13} />
@@ -91,7 +91,7 @@ export function WishlistSection({ partnerId }: { partnerId: string }) {
               <button
                 onClick={() => setDeleteId(wish.id)}
                 aria-label={t('common.delete')}
-                className="rounded-md p-1 text-ink-3 transition-colors hover:bg-surface-2 hover:text-danger"
+                className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-danger"
               >
                 <Trash2 size={13} />
               </button>

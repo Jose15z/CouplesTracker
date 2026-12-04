@@ -76,7 +76,7 @@ export function CycleSection({ partnerId, partnerName }: CycleSectionProps) {
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-[15px] font-semibold text-ink">{t('partner.detail.cycle')}</h2>
+        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('partner.detail.cycle')}</h2>
         <div className="flex gap-1">
           <Button variant="ghost" size="sm" icon={<Pencil size={13} />} onClick={openConfig}>
             {t('common.edit')}
@@ -171,7 +171,7 @@ export function CycleSection({ partnerId, partnerName }: CycleSectionProps) {
                 <button
                   onClick={() => setDeleteId(period.id)}
                   aria-label={t('common.delete')}
-                  className="ml-auto rounded-md p-1.5 text-ink-3 hover:bg-danger-soft hover:text-danger"
+                  className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 size={14} />
                 </button>

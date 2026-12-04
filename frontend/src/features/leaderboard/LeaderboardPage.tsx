@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Crown } from 'lucide-react'
+import { Crown, Medal } from 'lucide-react'
+import { motion } from 'motion/react'
+import { InsightsNav } from '../../app/InsightsNav'
 import { useLeaderboard, useLeaderboardMe, useUpdateLeaderboardSettings } from '../../lib/queries'
 import { useAuth } from '../../lib/auth'
 import { PageLoader } from '../../components/ui/Spinner'
@@ -53,12 +55,29 @@ export function LeaderboardPage() {
 
   if (isLoading) return <PageLoader />
 
-  const medal = (rank: number) =>
-    rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null
+  const entries = ranking?.entries ?? []
+  const podium = entries.filter((e) => e.rank <= 3).slice(0, 3)
+  const rest = entries.filter((e) => !podium.includes(e))
+  // Visual order 2 · 1 · 3 so the winner stands in the middle.
+  const podiumOrder = [podium[1], podium[0], podium[2]].filter(Boolean)
+  const medalTone: Record<number, string> = {
+    1: 'bg-[linear-gradient(160deg,#f6d77d,#c9952e)] text-[#4a3306]',
+    2: 'bg-[linear-gradient(160deg,#e6e3ea,#a9a4b3)] text-[#2e2a36]',
+    3: 'bg-[linear-gradient(160deg,#efc3a1,#b77446)] text-[#3d200d]',
+  }
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <PageHeader title={t('leaderboard.title')} description={t('leaderboard.subtitle')} />
+    <div className="space-y-6 md:space-y-8">
+      <InsightsNav />
+      <PageHeader
+        title={t('leaderboard.title')}
+        description={t('leaderboard.subtitle')}
+        actions={
+          <Button variant="secondary" onClick={openSettings}>
+            {me?.enabled ? t('settings.leaderboardConfig') : t('leaderboard.enable')}
+          </Button>
+        }
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl
@@ -71,69 +90,93 @@ export function LeaderboardPage() {
           value={window}
           onChange={setWindow}
         />
-        <Button variant="secondary" size="sm" onClick={openSettings}>
-          {me?.enabled ? t('settings.leaderboardConfig') : t('leaderboard.enable')}
-        </Button>
+        {me && (
+          <p className="flex items-center gap-3 text-[13.5px] text-ink-2">
+            <span>
+              {me.enabled && me.rank
+                ? `${t('leaderboard.yourPosition')}: #${me.rank}`
+                : t('leaderboard.notParticipating')}
+            </span>
+            <span className="rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent">
+              {t('leaderboard.score', { count: me.score })}
+            </span>
+          </p>
+        )}
       </div>
 
-      {/* My status strip */}
-      {me && (
-        <div className="flex items-center justify-between rounded-lg border border-border bg-surface-2 px-4 py-2.5 text-[13px]">
-          <span className="text-ink-2">
-            {me.enabled && me.rank
-              ? `${t('leaderboard.yourPosition')}: #${me.rank}`
-              : t('leaderboard.notParticipating')}
-          </span>
-          <span className="font-semibold text-ink">
-            {t('leaderboard.score', { count: me.score })}
-          </span>
-        </div>
-      )}
-
-      {!ranking || ranking.entries.length === 0 ? (
+      {entries.length === 0 ? (
         <div className="card">
           <EmptyState
-            icon={<Crown size={28} strokeWidth={1.5} />}
+            icon={<Crown size={26} strokeWidth={1.6} />}
             title={t('leaderboard.empty.title')}
             body={t('leaderboard.empty.body')}
-            action={
-              !me?.enabled ? (
-                <Button onClick={openSettings}>{t('leaderboard.enable')}</Button>
-              ) : undefined
-            }
+            action={!me?.enabled ? <Button onClick={openSettings}>{t('leaderboard.enable')}</Button> : undefined}
           />
         </div>
       ) : (
-        <div className="card overflow-hidden">
-          <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 border-b border-border bg-surface-2/50 px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-ink-3">
-            <span className="text-center">#</span>
-            <span>{t('leaderboard.alias')}</span>
-            <span>{t('stats.uniquePartners')}</span>
-          </div>
-          <ol className="divide-y divide-border">
-            {ranking.entries.map((entry) => (
-              <li
-                key={`${entry.rank}-${entry.alias}`}
-                className={`grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-4 py-2.5 ${
-                  entry.me ? 'bg-accent-soft/50' : ''
-                }`}
-              >
-                <span className="text-center text-[13px] font-semibold tabular-nums text-ink-2">
-                  {medal(entry.rank) ?? entry.rank}
-                </span>
-                <span className="flex min-w-0 items-center gap-2">
-                  {entry.avatarEmoji && <span aria-hidden="true">{entry.avatarEmoji}</span>}
-                  <span className="truncate text-[13.5px] font-medium text-ink">{entry.alias}</span>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+          {/* Podium */}
+          <section className="hero-surface flex items-end justify-center gap-3 px-4 pb-6 pt-8 md:gap-5">
+            {podiumOrder.map((entry) => {
+              const height = entry.rank === 1 ? 'h-32' : entry.rank === 2 ? 'h-24' : 'h-20'
+              return (
+                <motion.div
+                  key={`${entry.rank}-${entry.alias}`}
+                  className="flex w-1/3 max-w-[150px] flex-col items-center text-center"
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: entry.rank === 1 ? 0.25 : entry.rank === 2 ? 0.1 : 0.4, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {entry.rank === 1 && <Crown size={22} className="mb-1 text-[#c9952e]" aria-hidden="true" />}
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-[22px] shadow-raised" aria-hidden="true">
+                    {entry.avatarEmoji ?? <span className="font-display text-[18px] text-accent">{entry.alias.charAt(0).toUpperCase()}</span>}
+                  </span>
+                  <p className="mt-2 w-full truncate text-[13.5px] font-semibold">{entry.alias}</p>
                   {entry.me && <Tag tone="accent">{t('leaderboard.you')}</Tag>}
-                </span>
-                <span className="text-[13.5px] font-semibold tabular-nums text-ink">{entry.score}</span>
-              </li>
-            ))}
-          </ol>
+                  <div className={`mt-2 flex w-full flex-col items-center justify-start rounded-t-[16px] pt-2.5 ${height} ${medalTone[entry.rank]}`}>
+                    <span className="flex items-center gap-1 text-[12px] font-bold">
+                      <Medal size={13} aria-hidden="true" />
+                      {entry.rank}
+                    </span>
+                    <span className="mt-1 font-display text-[24px] font-medium leading-none tabular-nums">{entry.score}</span>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </section>
+
+          {rest.length > 0 && (
+            <div className="card overflow-hidden">
+              <div className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-border px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">
+                <span className="text-center">#</span>
+                <span>{t('leaderboard.alias')}</span>
+                <span>{t('stats.uniquePartners')}</span>
+              </div>
+              <ol className="divide-y divide-border">
+                {rest.map((entry, i) => (
+                  <motion.li
+                    key={`${entry.rank}-${entry.alias}`}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.03 * i }}
+                    className={`grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 px-5 py-3 ${entry.me ? 'bg-accent-soft/60' : ''}`}
+                  >
+                    <span className="text-center text-[14px] font-semibold tabular-nums text-ink-2">{entry.rank}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      {entry.avatarEmoji && <span aria-hidden="true">{entry.avatarEmoji}</span>}
+                      <span className="truncate text-[14px] font-medium text-ink">{entry.alias}</span>
+                      {entry.me && <Tag tone="accent">{t('leaderboard.you')}</Tag>}
+                    </span>
+                    <span className="text-[14px] font-semibold tabular-nums text-ink">{entry.score}</span>
+                  </motion.li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       )}
 
-      <p className="text-[11.5px] leading-relaxed text-ink-3">{t('leaderboard.privacyNote')}</p>
+      <p className="max-w-2xl text-[12.5px] leading-relaxed text-ink-3">{t('leaderboard.privacyNote')}</p>
 
       {/* Settings sheet */}
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t('leaderboard.joinTitle')}>
@@ -147,12 +190,12 @@ export function LeaderboardPage() {
               maxLength={30}
             />
           </Field>
-          <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] text-ink">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-ink">
             <input
               type="checkbox"
               checked={showAvatar}
               onChange={(e) => setShowAvatar(e.target.checked)}
-              className="h-4 w-4 accent-[var(--accent)]"
+              className="h-5 w-5 accent-[var(--accent)]"
             />
             {t('leaderboard.showAvatar')}
           </label>

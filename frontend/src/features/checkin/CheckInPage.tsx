@@ -14,7 +14,8 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
-import { Select, Textarea } from '../../components/ui/Input'
+import { Textarea } from '../../components/ui/Input'
+import { motion } from 'motion/react'
 import { Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { moodEmoji, observationEmoji } from '../../lib/emoji'
@@ -54,29 +55,31 @@ function LevelPicker({
   label,
   value,
   onChange,
+  tone,
 }: {
   label: string
   value: number
   onChange: (value: number) => void
+  tone: string
 }) {
   const { t } = useTranslation()
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="text-[12.5px] font-medium text-ink-2">{label}</span>
-        <span className="text-[11.5px] text-ink-3">{t(`checkin.levels.${value}`)}</span>
+        <span className="text-[13.5px] font-medium text-ink">{label}</span>
+        <span className="text-[12.5px] text-ink-3">{t(`checkin.levels.${value}`)}</span>
       </div>
-      <div className="mt-1.5 flex gap-1.5" role="radiogroup" aria-label={label}>
+      <div className="mt-2 flex gap-1.5" role="radiogroup" aria-label={label}>
         {[1, 2, 3, 4, 5].map((level) => (
           <button
+            type="button"
             key={level}
             role="radio"
             aria-checked={value === level}
+            aria-label={`${level} · ${t(`checkin.levels.${level}`)}`}
             onClick={() => onChange(level)}
-            className={`h-8 flex-1 rounded-md border text-[13px] font-medium transition-colors ${
-              level <= value
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-border bg-surface text-ink-3 hover:border-border-strong'
+            className={`relative h-11 flex-1 overflow-hidden rounded-[12px] text-[13.5px] font-semibold tabular-nums transition-[background-color,color,transform] duration-200 active:scale-95 ${
+              level <= value ? `${tone}` : 'bg-surface-2 text-ink-3 hover:bg-surface-3'
             }`}
           >
             {level}
@@ -140,7 +143,7 @@ export function CheckInPage() {
     return (
       <div className="card">
         <EmptyState
-          icon={<SmilePlus size={28} strokeWidth={1.5} />}
+          icon={<SmilePlus size={26} strokeWidth={1.6} />}
           title={t('checkin.title')}
           body={t('checkin.noPartners')}
         />
@@ -186,157 +189,164 @@ export function CheckInPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <PageHeader
-        title={t('checkin.title')}
-        description={t('checkin.howAreYou')}
-        actions={
-          options.length > 1 ? (
-            <div className="w-52">
-              <Select
-                aria-label={t('checkin.withWhom')}
-                value={partnerId}
-                onChange={(e) => setPartnerId(e.target.value)}
-              >
-                {options.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          ) : undefined
-        }
-      />
+    <div className="space-y-6 md:space-y-8">
+      <PageHeader title={t('checkin.title')} description={t('checkin.howAreYou')} />
 
-      {/* My check-in */}
-      <section className="card p-4 sm:p-5">
-        <h2 className="text-[15px] font-semibold text-ink">{t('checkin.howAreYou')}</h2>
-        {alreadyCheckedInToday && (
-          <p className="mt-1 text-[12.5px] text-ink-3">{t('checkin.alreadyToday')}</p>
-        )}
-        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
-          {MOODS.map((m) => (
+      {options.length > 1 && (
+        <div role="tablist" aria-label={t('checkin.withWhom')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          {options.map((o) => (
             <button
-              key={m}
-              onClick={() => setMood(m)}
-              aria-pressed={mood === m}
-              className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 transition-colors ${
-                mood === m
-                  ? 'border-accent bg-accent-soft'
-                  : 'border-border bg-surface hover:border-border-strong'
+              type="button"
+              key={o.id}
+              role="tab"
+              aria-selected={partnerId === o.id}
+              onClick={() => setPartnerId(o.id)}
+              className={`h-10 shrink-0 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+                partnerId === o.id
+                  ? 'border-transparent bg-ink text-bg'
+                  : 'border-border text-ink-2 hover:bg-surface-2'
               }`}
             >
-              <span className="text-[19px]" aria-hidden="true">{moodEmoji[m]}</span>
-              <span className="text-[11.5px] font-medium text-ink-2">{t(`mood.${m}`)}</span>
+              {o.label}
             </button>
           ))}
         </div>
+      )}
 
-        <div className="mt-4 space-y-3">
-          <LevelPicker label={t('checkin.energy')} value={energy} onChange={setEnergy} />
-          <LevelPicker label={t('checkin.stress')} value={stress} onChange={setStress} />
-        </div>
-
-        <div className="mt-4">
-          <Field label={`${t('checkin.note')} (${t('common.optional')})`} htmlFor="checkin-note">
-            <Textarea
-              id="checkin-note"
-              placeholder={t('checkin.notePlaceholder')}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              rows={2}
-            />
-          </Field>
-        </div>
-
-        <div className="mt-4 flex justify-end">
-          <Button onClick={submitCheckIn} disabled={!mood || createCheckIn.isPending}>
-            {createCheckIn.isPending ? t('common.saving') : t('checkin.submit')}
-          </Button>
-        </div>
-      </section>
-
-      {/* How do I perceive my partner */}
-      {partner && (
-        <section className="card p-4 sm:p-5">
-          <h2 className="text-[15px] font-semibold text-ink">
-            {t('checkin.howDoYouSeeHer', { name: partnerName })}
-          </h2>
-          <p className="mt-0.5 text-[12px] text-ink-3">{t('checkin.observationDisclaimer')}</p>
-          <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
-            {OBSERVATIONS.map((type) => (
-              <button
-                key={type}
-                onClick={() => setObservation(observation === type ? null : type)}
-                aria-pressed={observation === type}
-                className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 transition-colors ${
-                  observation === type
-                    ? 'border-plum bg-plum-soft'
-                    : 'border-border bg-surface hover:border-border-strong'
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
+        {/* My check-in */}
+        <section className="card p-5 md:p-6">
+          <h2 className="font-display text-[21px] font-medium tracking-tight text-ink">{t('checkin.howAreYou')}</h2>
+          {alreadyCheckedInToday && (
+            <p className="mt-1 text-[13px] text-ink-3">{t('checkin.alreadyToday')}</p>
+          )}
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {MOODS.map((m) => (
+              <motion.button
+                type="button"
+                key={m}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => setMood(m)}
+                aria-pressed={mood === m}
+                className={`flex min-h-[78px] flex-col items-center justify-center gap-1 rounded-[16px] border px-1 py-2.5 transition-colors ${
+                  mood === m
+                    ? 'border-accent bg-accent-soft shadow-[0_0_0_3px_var(--ring)]'
+                    : 'border-border bg-surface hover:bg-surface-2'
                 }`}
               >
-                <span className="text-[19px]" aria-hidden="true">{observationEmoji[type]}</span>
-                <span className="text-[11.5px] font-medium text-ink-2">
-                  {t(`observationType.${type}`)}
-                </span>
-              </button>
+                <motion.span
+                  className="text-[26px] leading-none"
+                  aria-hidden="true"
+                  animate={mood === m ? { scale: [1, 1.25, 1] } : { scale: 1 }}
+                  transition={{ duration: 0.35 }}
+                >
+                  {moodEmoji[m]}
+                </motion.span>
+                <span className="text-center text-[12px] font-medium leading-tight text-ink-2">{t(`mood.${m}`)}</span>
+              </motion.button>
             ))}
           </div>
-          {observation && (
-            <div className="mt-3">
-              <Field
-                label={`${t('checkin.observationNote')} (${t('common.optional')})`}
-                htmlFor="observation-note"
-              >
-                <Textarea
-                  id="observation-note"
-                  value={observationNote}
-                  onChange={(e) => setObservationNote(e.target.value)}
-                  rows={2}
-                />
-              </Field>
-            </div>
-          )}
-          <div className="mt-4 flex justify-end">
-            <Button
-              variant="secondary"
-              onClick={submitObservation}
-              disabled={!observation || createObservation.isPending}
-            >
-              {createObservation.isPending ? t('common.saving') : t('common.save')}
-            </Button>
-          </div>
-        </section>
-      )}
 
-      {/* Recent check-ins */}
-      {checkIns && checkIns.length > 0 && (
-        <section>
-          <h2 className="text-[13px] font-medium uppercase tracking-wide text-ink-3">
-            {t('checkin.yourRecent')}
-          </h2>
-          <ul className="mt-2 divide-y divide-border card">
-            {checkIns.slice(0, 10).map((checkIn) => (
-              <li key={checkIn.id} className="flex items-center gap-3 px-4 py-2.5 text-[13.5px]">
-                <span className="text-[17px]" aria-hidden="true">{moodEmoji[checkIn.mood]}</span>
-                <span className="font-medium text-ink">{t(`mood.${checkIn.mood}`)}</span>
-                {!checkIn.mine && (
-                  <Tag tone="teal">
-                    {partnerName} · {t('checkin.sharedBadge')}
-                  </Tag>
-                )}
-                {checkIn.note && (
-                  <span className="min-w-0 flex-1 truncate text-ink-3">{checkIn.note}</span>
-                )}
-                <span className="ml-auto shrink-0 text-[12px] text-ink-3">
-                  {checkIn.date === todayISO() ? t('common.today') : formatDate(checkIn.date)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-6 space-y-5">
+            <LevelPicker label={t('checkin.energy')} value={energy} onChange={setEnergy} tone="bg-peach-soft text-peach" />
+            <LevelPicker label={t('checkin.stress')} value={stress} onChange={setStress} tone="bg-lavender-soft text-lavender" />
+          </div>
+
+          <div className="mt-6">
+            <Field label={`${t('checkin.note')} (${t('common.optional')})`} htmlFor="checkin-note">
+              <Textarea
+                id="checkin-note"
+                placeholder={t('checkin.notePlaceholder')}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={2}
+              />
+            </Field>
+          </div>
+
+          <Button
+            size="lg"
+            className="mt-6 w-full"
+            onClick={submitCheckIn}
+            disabled={!mood || createCheckIn.isPending}
+          >
+            {createCheckIn.isPending ? t('common.saving') : t('checkin.submit')}
+          </Button>
         </section>
-      )}
+
+        <div className="space-y-5">
+          {/* How do I perceive my partner */}
+          {partner && (
+            <section className="card p-5 md:p-6">
+              <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">
+                {t('checkin.howDoYouSeeHer', { name: partnerName })}
+              </h2>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">{t('checkin.observationDisclaimer')}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {OBSERVATIONS.map((type) => (
+                  <button
+                    type="button"
+                    key={type}
+                    onClick={() => setObservation(observation === type ? null : type)}
+                    aria-pressed={observation === type}
+                    className={`flex h-10 items-center gap-1.5 rounded-full border pl-2.5 pr-3.5 text-[13px] font-medium transition-colors ${
+                      observation === type
+                        ? 'border-plum bg-plum-soft text-plum'
+                        : 'border-border text-ink-2 hover:bg-surface-2'
+                    }`}
+                  >
+                    <span className="text-[17px] leading-none" aria-hidden="true">{observationEmoji[type]}</span>
+                    {t(`observationType.${type}`)}
+                  </button>
+                ))}
+              </div>
+              {observation && (
+                <div className="mt-4">
+                  <Field label={`${t('checkin.observationNote')} (${t('common.optional')})`} htmlFor="observation-note">
+                    <Textarea
+                      id="observation-note"
+                      value={observationNote}
+                      onChange={(e) => setObservationNote(e.target.value)}
+                      rows={2}
+                    />
+                  </Field>
+                </div>
+              )}
+              <div className="mt-4 flex justify-end">
+                <Button variant="secondary" onClick={submitObservation} disabled={!observation || createObservation.isPending}>
+                  {createObservation.isPending ? t('common.saving') : t('common.save')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          {/* Recent check-ins */}
+          {checkIns && checkIns.length > 0 && (
+            <section className="card p-5 md:p-6">
+              <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('checkin.yourRecent')}</h2>
+              <ul className="mt-3 space-y-1">
+                {checkIns.slice(0, 10).map((checkIn) => (
+                  <li key={checkIn.id} className="flex items-center gap-3 py-2 text-[13.5px]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[18px]" aria-hidden="true">
+                      {moodEmoji[checkIn.mood]}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-medium text-ink">{t(`mood.${checkIn.mood}`)}</span>
+                        {!checkIn.mine && <Tag tone="teal">{partnerName} · {t('checkin.sharedBadge')}</Tag>}
+                      </span>
+                      {checkIn.note && <span className="block truncate text-[12.5px] text-ink-3">{checkIn.note}</span>}
+                    </span>
+                    <span className="shrink-0 text-[12px] text-ink-3">
+                      {checkIn.date === todayISO() ? t('common.today') : formatDate(checkIn.date)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

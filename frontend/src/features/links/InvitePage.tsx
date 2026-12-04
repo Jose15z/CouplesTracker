@@ -88,11 +88,11 @@ export function InvitePage() {
 
   return (
     <AuthLayout title={t('invite.title')}>
-      <div className="card p-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
-          <Link2 size={17} aria-hidden="true" />
+      <div className="card p-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
+          <Link2 size={19} aria-hidden="true" />
         </div>
-        <p className="mt-3 text-[15px] font-semibold tracking-tight text-ink">
+        <p className="mt-4 font-display text-[21px] font-medium leading-snug tracking-tight text-ink">
           {t('invite.headline', { inviter: preview.inviterDisplayName, name: preview.partnerName })}
         </p>
         {preview.relationshipType && (
@@ -100,7 +100,7 @@ export function InvitePage() {
             {t(`relationshipType.${preview.relationshipType}`)}
           </p>
         )}
-        <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border bg-surface-2/60 px-3.5 py-3">
+        <div className="mt-4 flex items-start gap-2.5 rounded-[14px] bg-teal-soft/60 px-4 py-3">
           <ShieldCheck size={15} className="mt-0.5 shrink-0 text-teal" aria-hidden="true" />
           <p className="text-[12.5px] leading-relaxed text-ink-2">{t('invite.consentNote')}</p>
         </div>

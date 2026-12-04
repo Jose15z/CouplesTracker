@@ -16,15 +16,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, eyebrow, actions, back }: PageHeaderProps) {
   return (
     <header>
-      {back && (
-        <Link
-          to={back.to}
-          className="-ml-1.5 mb-3 inline-flex h-9 items-center gap-1 rounded-full pl-1 pr-3 text-[13px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
-        >
-          <ChevronLeft size={16} aria-hidden="true" />
-          {back.label}
-        </Link>
-      )}
+      {back && <BackLink to={back.to} label={back.label} />}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
@@ -38,5 +30,17 @@ export function PageHeader({ title, description, eyebrow, actions, back }: PageH
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </header>
+  )
+}
+
+export function BackLink({ to, label }: { to: string; label: string }) {
+  return (
+    <Link
+      to={to}
+      className="-ml-1.5 mb-3 inline-flex h-9 items-center gap-1 rounded-full pl-1 pr-3 text-[13px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+    >
+      <ChevronLeft size={16} aria-hidden="true" />
+      {label}
+    </Link>
   )
 }
