@@ -182,7 +182,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
               type="button"
               onClick={() => set('avatarEmoji', emoji)}
               aria-pressed={form.avatarEmoji === emoji}
-              className={`rounded-md px-1.5 py-1 text-[17px] hover:bg-surface-2 ${
+              className={`flex h-11 w-11 items-center justify-center rounded-full text-[20px] hover:bg-surface-2 ${
                 form.avatarEmoji === emoji ? 'bg-accent-soft' : ''
               }`}
             >
@@ -259,7 +259,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
           </>
         )}
 
-        <fieldset className="rounded-md border border-border p-3">
+        <fieldset className="rounded-[16px] border border-border p-4">
           <legend className="px-1 text-[12px] font-medium text-ink-2">
             {t('partner.xpFields')}
           </legend>
@@ -300,12 +300,12 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
         </Field>
 
         {!editing && (
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-border bg-surface-2 p-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-[16px] border border-border bg-surface-2 p-4">
             <input
               type="checkbox"
               checked={form.consentConfirmed}
               onChange={(e) => set('consentConfirmed', e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
             />
             <span className="text-[12.5px] leading-relaxed text-ink-2">
               {t('partner.consentLabel')}
@@ -315,7 +315,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
 
         {error && <p className="text-[13px] text-danger">{error}</p>}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>

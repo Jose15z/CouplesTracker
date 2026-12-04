@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { motion, MotionConfig } from 'motion/react'
+import { motion } from 'motion/react'
 import {
   BarChart3,
   CalendarDays,
@@ -461,7 +461,10 @@ export function AppShell() {
   const desktop = useIsDesktop()
   const wide = useIsWide()
   const [storedCollapsed, setStoredCollapsed] = useStoredFlag('ct.sidebarCollapsed', false)
-  const [tabletOpen, setTabletOpen] = useState(false)
+  // The tablet drawer belongs to the page it was opened on: navigating closes it.
+  const [tabletOpenOn, setTabletOpenOn] = useState<string | null>(null)
+  const tabletOpen = tabletOpenOn === pathname
+  const setTabletOpen = (open: boolean) => setTabletOpenOn(open ? pathname : null)
   const [panelOpen, setPanelOpen] = useStoredFlag('ct.contextPanel', true)
 
   // Tablet: a rail that opens over the content. Desktop: a persisted choice.
@@ -471,11 +474,10 @@ export function AppShell() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
-    setTabletOpen(false)
   }, [pathname])
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a
         href="#main"
         className="sr-only z-[70] rounded-full bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -534,6 +536,6 @@ export function AppShell() {
       </div>
 
       {showPanel && <ContextPanel onClose={() => setPanelOpen(false)} />}
-    </MotionConfig>
+    </>
   )
 }

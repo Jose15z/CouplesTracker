@@ -11,7 +11,7 @@ export type Tone =
   | 'coral'
   | 'danger'
 
-export const toneClasses: Record<Tone, string> = {
+const toneClasses: Record<Tone, string> = {
   neutral: 'bg-surface-2 text-ink-2',
   accent: 'bg-accent-soft text-accent',
   plum: 'bg-plum-soft text-plum',

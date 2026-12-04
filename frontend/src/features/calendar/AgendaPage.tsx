@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -27,7 +27,8 @@ import { PageLoader } from '../../components/ui/Spinner'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Avatar } from '../../components/ui/Avatar'
-import { Button, buttonClass } from '../../components/ui/Button'
+import { Button } from '../../components/ui/Button'
+import { buttonClass } from '../../components/ui/buttonStyles'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Sheet } from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/Toast'
@@ -185,30 +186,39 @@ export function AgendaPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: partners, isLoading } = usePartners()
 
-  const initialDate = searchParams.get('date')
-  const [selected, setSelected] = useState<string>(
-    initialDate && ISO.test(initialDate) ? initialDate : todayISO(),
-  )
+  const dateParam = searchParams.get('date')
+  const initialDate = dateParam && ISO.test(dateParam) ? dateParam : todayISO()
+  const [selected, setSelected] = useState<string>(initialDate)
   const [month, setMonth] = useState(() => {
-    const d = parseISODate(selected)
+    const d = parseISODate(initialDate)
     return new Date(d.getFullYear(), d.getMonth(), 1)
   })
-  const [planOpen, setPlanOpen] = useState(false)
-  const [logOpen, setLogOpen] = useState(false)
+  // A new ?date= while already here (e.g. from "upcoming") moves the selection.
+  const [seenDateParam, setSeenDateParam] = useState(dateParam)
+  if (dateParam !== seenDateParam) {
+    setSeenDateParam(dateParam)
+    if (dateParam && ISO.test(dateParam)) {
+      const d = parseISODate(dateParam)
+      setSelected(dateParam)
+      setMonth(new Date(d.getFullYear(), d.getMonth(), 1))
+    }
+  }
+  // Deep links from quick actions: /calendar?new=plan|encounter
+  const action = searchParams.get('new')
+  const [localPlan, setPlanOpen] = useState(false)
+  const [localLog, setLogOpen] = useState(false)
+  const planOpen = localPlan || action === 'plan'
+  const logOpen = localLog || action === 'encounter'
+  const clearAction = () => {
+    if (!searchParams.has('new')) return
+    const next = new URLSearchParams(searchParams)
+    next.delete('new')
+    setSearchParams(next, { replace: true })
+  }
   const [addOpen, setAddOpen] = useState(false)
   const [deletePlanId, setDeletePlanId] = useState<string | null>(null)
   const [deleteEncounterId, setDeleteEncounterId] = useState<string | null>(null)
 
-  // Deep links from quick actions: /calendar?new=plan|encounter
-  useEffect(() => {
-    const action = searchParams.get('new')
-    if (!action) return
-    if (action === 'plan') setPlanOpen(true)
-    if (action === 'encounter') setLogOpen(true)
-    const next = new URLSearchParams(searchParams)
-    next.delete('new')
-    setSearchParams(next, { replace: true })
-  }, [searchParams, setSearchParams])
 
   const monthStart = toISODate(month)
   const monthEnd = toISODate(new Date(month.getFullYear(), month.getMonth() + 1, 0))
@@ -482,8 +492,8 @@ export function AgendaPage() {
         </div>
       </Sheet>
 
-      <SchedulePlanSheet open={planOpen} onClose={() => setPlanOpen(false)} partners={active} initialDate={selected} />
-      <LogEncounterSheet open={logOpen} onClose={() => setLogOpen(false)} partners={active} initialDate={selected} />
+      <SchedulePlanSheet open={planOpen} onClose={() => { setPlanOpen(false); clearAction() }} partners={active} initialDate={selected} />
+      <LogEncounterSheet open={logOpen} onClose={() => { setLogOpen(false); clearAction() }} partners={active} initialDate={selected} />
 
       <ConfirmDialog
         open={deletePlanId !== null}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
@@ -16,15 +16,14 @@ import { formatDate, formatDuration } from '../../lib/dates'
 export function PartnersPage() {
   const { t } = useTranslation()
   const { data: partners, isLoading } = usePartners()
-  const [formOpen, setFormOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
-
-  // Deep link from quick actions: /partners?new=1
-  useEffect(() => {
-    if (searchParams.get('new') !== '1') return
-    setFormOpen(true)
-    setSearchParams({}, { replace: true })
-  }, [searchParams, setSearchParams])
+  const [localOpen, setLocalOpen] = useState(false)
+  // Deep link from quick actions: /partners?new=1 opens the form.
+  const formOpen = localOpen || searchParams.get('new') === '1'
+  const closeForm = () => {
+    setLocalOpen(false)
+    if (searchParams.has('new')) setSearchParams({}, { replace: true })
+  }
 
   if (isLoading) return <PageLoader />
 
@@ -34,7 +33,7 @@ export function PartnersPage() {
         title={t('partner.listTitle')}
         description={t('partner.empty.body')}
         actions={
-          <Button icon={<Plus size={16} />} onClick={() => setFormOpen(true)}>
+          <Button icon={<Plus size={16} />} onClick={() => setLocalOpen(true)}>
             {t('partner.add')}
           </Button>
         }
@@ -47,7 +46,7 @@ export function PartnersPage() {
             title={t('partner.empty.title')}
             body={t('partner.empty.body')}
             action={
-              <Button icon={<Plus size={16} />} onClick={() => setFormOpen(true)}>
+              <Button icon={<Plus size={16} />} onClick={() => setLocalOpen(true)}>
                 {t('partner.empty.action')}
               </Button>
             }
@@ -120,7 +119,7 @@ export function PartnersPage() {
         </ul>
       )}
 
-      <PartnerFormSheet open={formOpen} onClose={() => setFormOpen(false)} />
+      <PartnerFormSheet open={formOpen} onClose={closeForm} />
     </div>
   )
 }

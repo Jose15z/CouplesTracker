@@ -139,7 +139,7 @@ export function SchedulePlanSheet({ open, onClose, partners, initialDate }: Agen
 
         {error && <p className="text-[13px] text-danger">{error}</p>}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <Button variant="secondary" onClick={onClose} disabled={createPlan.isPending}>
             {t('common.cancel')}
           </Button>
@@ -236,7 +236,7 @@ export function LogEncounterSheet({ open, onClose, partners, initialDate }: Agen
 
         {error && <p className="text-[13px] text-danger">{error}</p>}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <Button variant="secondary" onClick={onClose} disabled={logEncounter.isPending}>
             {t('common.cancel')}
           </Button>

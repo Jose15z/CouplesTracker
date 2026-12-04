@@ -166,7 +166,7 @@ export function RelationshipSheet({ open, onClose, partner }: RelationshipSheetP
 
         {error && <p className="text-[13px] text-danger">{error}</p>}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <Button variant="secondary" onClick={onClose} disabled={updateRelationship.isPending}>
             {t('common.cancel')}
           </Button>

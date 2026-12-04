@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import { CalendarDays, HeartHandshake, MessagesSquare, ShieldCheck, Trophy } from 'lucide-react'
 import { PublicHeader } from '../../app/PublicLayout'
 import { usePageMeta } from '../../lib/seo'
-import { buttonClass } from '../../components/ui/Button'
+import { buttonClass } from '../../components/ui/buttonStyles'
 import { weekdayInitials } from '../../lib/dates'
 
 const features = [

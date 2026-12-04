@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePageMeta } from '../lib/seo'
 import { LogoMark } from '../components/ui/Logo'
-import { buttonClass } from '../components/ui/Button'
+import { buttonClass } from '../components/ui/buttonStyles'
 
 export function NotFoundPage() {
   const { t } = useTranslation()

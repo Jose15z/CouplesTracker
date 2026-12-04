@@ -220,7 +220,7 @@ export function CycleSection({ partnerId, partnerName }: CycleSectionProps) {
             {t('cycle.trackingEnabled')}
           </label>
           {configError && <p className="text-[13px] text-danger">{configError}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
             <Button variant="secondary" onClick={() => setConfigOpen(false)}>
               {t('common.cancel')}
             </Button>

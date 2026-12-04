@@ -22,12 +22,18 @@ function SheetBody({ onClose, title, description, children }: Omit<SheetProps, '
   const mobile = useIsMobile()
   const drag = useDragControls()
   const panelRef = useRef<HTMLDivElement>(null)
+  // Callers pass inline closures; keep the latest without re-running the mount effect.
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
 
+  // On open: focus the dialog, lock scroll, close on Escape. On close: give focus back.
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     panelRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') closeRef.current()
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -36,7 +42,7 @@ function SheetBody({ onClose, title, description, children }: Omit<SheetProps, '
       document.body.style.overflow = ''
       previous?.focus?.()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">

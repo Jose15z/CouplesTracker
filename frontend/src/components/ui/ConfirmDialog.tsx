@@ -27,7 +27,7 @@ export function ConfirmDialog({
   return (
     <Sheet open={open} onClose={onClose} title={title}>
       <p className="text-[14px] text-ink-2">{body}</p>
-      <div className="mt-5 flex justify-end gap-2">
+      <div className="mt-5 flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           {t('common.cancel')}
         </Button>

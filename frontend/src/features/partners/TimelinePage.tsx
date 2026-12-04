@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -48,7 +48,7 @@ export function TimelinePage() {
   const createMilestone = useCreateMilestone(id ?? '')
   const deleteMilestone = useDeleteMilestone(id ?? '')
 
-  const [formOpen, setFormOpen] = useState(false)
+  const [localOpen, setFormOpen] = useState(false)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [form, setForm] = useState({
     type: 'CUSTOM' as MilestoneType,
@@ -58,14 +58,12 @@ export function TimelinePage() {
   })
   const [error, setError] = useState<string | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
-
-  // Deep link from quick actions: /partners/:id/timeline?new=1
-  useEffect(() => {
-    if (searchParams.get('new') !== '1') return
-    setForm({ type: 'CUSTOM', title: '', description: '', date: '' })
-    setFormOpen(true)
-    setSearchParams({}, { replace: true })
-  }, [searchParams, setSearchParams])
+  // Deep link from quick actions: /partners/:id/timeline?new=1 opens the form.
+  const formOpen = localOpen || searchParams.get('new') === '1'
+  const closeForm = () => {
+    setFormOpen(false)
+    if (searchParams.has('new')) setSearchParams({}, { replace: true })
+  }
 
   if (isLoading) return <PageLoader />
   if (!partner) return null
@@ -97,7 +95,7 @@ export function TimelinePage() {
       {
         onSuccess: () => {
           toast(t('common.saved'))
-          setFormOpen(false)
+          closeForm()
         },
         onError: (err) => setError(errorMessage(err)),
       },
@@ -157,8 +155,7 @@ export function TimelinePage() {
                       key={milestone.id}
                       className="relative"
                       initial={{ opacity: 0, x: -8 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, margin: '-40px' }}
+                      animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.04, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <span
@@ -197,7 +194,7 @@ export function TimelinePage() {
         </div>
       )}
 
-      <Sheet open={formOpen} onClose={() => setFormOpen(false)} title={t('milestone.formTitle')}>
+      <Sheet open={formOpen} onClose={closeForm} title={t('milestone.formTitle')}>
         <div className="space-y-4">
           <Field label={t('milestone.type')} htmlFor="milestone-type">
             <Select
@@ -240,8 +237,8 @@ export function TimelinePage() {
               rows={2}
             />
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setFormOpen(false)}>
+          <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
+            <Button variant="secondary" onClick={closeForm}>
               {t('common.cancel')}
             </Button>
             <Button

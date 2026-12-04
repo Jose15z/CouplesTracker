@@ -86,7 +86,7 @@ export function LogPeriodSheet({
             rows={2}
           />
         </Field>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <Button variant="secondary" onClick={onClose} disabled={logPeriod.isPending}>
             {t('common.cancel')}
           </Button>
