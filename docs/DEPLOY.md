@@ -4,7 +4,7 @@ Producción a coste cero. URL pública: **https://couplestracker.vercel.app**
 
 | Pieza | Servicio | Detalle |
 |---|---|---|
-| Frontend | Vercel (Hobby) | Proyecto `couplestracker`, deploy automático al hacer push a `main`; el dominio antiguo `culitostracker.vercel.app` redirige al nuevo |
+| Frontend | Vercel (Hobby) | Proyecto `culitostracker` (nombre interno heredado), deploy automático al hacer push a `main`; el dominio antiguo `culitostracker.vercel.app` redirige al nuevo |
 | Backend | Northflank (Developer Sandbox) | Servicio `backend`, US-Central, `https://p01--backend--7qf5k72l5sbm.code.run` |
 | PostgreSQL | Northflank addon | `postgres` (v17, 512 MB RAM, 6 GB NVMe, TLS, solo red privada) |
 | Respaldo BD | Aiven free (`pg-16f8e05d`) | Sin uso actualmente; su plan free se apaga con inactividad |
@@ -13,7 +13,7 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
 
 ## Northflank (backend + BD)
 
-- Proyecto `culitostracker` (identificador interno del nombre anterior; Northflank no permite renombrar proyectos) en `Jose15z's Team`, región US-Central (única gratuita junto a Europe-West).
+- Proyecto `culitostracker` (nombre interno heredado) en `Jose15z's Team`, región US-Central (única gratuita junto a Europe-West).
 - El plan Sandbox exige una tarjeta **solo para verificación**: su FAQ dice textualmente "No — when you enter a card we only verify the card". Cero facturas mientras se usen los recursos gratuitos (2 servicios, 1 addon).
 - Servicio `backend`: build tipo Dockerfile con contexto `/backend` y Dockerfile `/backend/Dockerfile`, rama `main`, puerto público 8080 (HTTP). Aunque el repo entró como *repo público por URL*, el CI de Northflank **sí detecta los pushes a `main` y redeploya solo** (sondea el repo; tarda unos minutos en verlos). El botón *Rebuild* queda para forzarlo.
 - Credenciales de BD: el secret group `db-credentials` está vinculado al addon y las inyecta con alias `DB_URL` (JDBC), `DB_USER`, `DB_PASSWORD`, `DB_NAME`. Nadie las copia a mano; se revocan al desvincular.
@@ -25,7 +25,7 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
   MALLOC_ARENA_MAX=2
   SERVER_TOMCAT_THREADS_MAX=8
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=2
-  CORS_ALLOWED_ORIGINS=https://couplestracker.vercel.app,https://couplestracker-jose15zs-projects.vercel.app
+  CORS_ALLOWED_ORIGINS=https://culitostracker.vercel.app,https://culitostracker-jose15zs-projects.vercel.app,https://couplestracker.vercel.app,https://couplestracker-jose15zs-projects.vercel.app
   JWT_SECRET=(secreto, generado con openssl rand -base64 48)
   APP_SECURITY_BCRYPT_STRENGTH=10
   ```
@@ -43,7 +43,7 @@ Nota histórica: el plan original usaba Koyeb, pero fue adquirido por Mistral y 
 
 ## Vercel (frontend)
 
-- Proyecto `couplestracker` enlazado a `Jose15z/CouplesTracker` con *Root Directory* `frontend` (framework Vite autodetectado; `frontend/vercel.json` aporta rewrite de SPA y caché de assets).
+- Proyecto `culitostracker` (nombre interno heredado; sirve `couplestracker.vercel.app` y `culitostracker.vercel.app` redirige con 308) enlazado a `Jose15z/CouplesTracker` con *Root Directory* `frontend` (framework Vite autodetectado; `frontend/vercel.json` aporta rewrite de SPA y caché de assets).
 - Variable `VITE_API_URL=https://p01--backend--7qf5k72l5sbm.code.run` (Production + Preview). Se hornea en el build: si cambia, redeploy.
 - Cada push a `main` despliega producción automáticamente.
 
