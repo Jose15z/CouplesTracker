@@ -1,22 +1,22 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { BombMarker, OvulationMarker } from './DayMarkers'
+import { EncounterMarker, OvulationMarker } from './DayMarkers'
 
 describe('day markers', () => {
-  it('renders the bomb for an encounter', () => {
-    render(<BombMarker title="Encuentro" />)
-    expect(screen.getByRole('img', { name: 'Encuentro' })).toHaveTextContent('💣')
+  it('announces an encounter with its title and an icon, not an emoji', () => {
+    render(<EncounterMarker title="Encuentro" />)
+    const marker = screen.getByRole('img', { name: 'Encuentro' })
+    expect(marker.querySelector('svg')).not.toBeNull()
+    expect(marker.textContent).toBe('')
   })
 
-  it('nests the bomb inside the flame for ovulation', () => {
+  it('announces ovulation with its title', () => {
     render(<OvulationMarker title="Ovulación" />)
-    const marker = screen.getByRole('img', { name: 'Ovulación' })
-    expect(marker).toHaveTextContent('🔥')
-    expect(marker.querySelector('span')).toHaveTextContent('💣')
+    expect(screen.getByRole('img', { name: 'Ovulación' }).querySelector('svg')).not.toBeNull()
   })
 
   it('is decorative without a title', () => {
-    const { container } = render(<BombMarker />)
+    const { container } = render(<EncounterMarker />)
     expect(container.firstChild).toHaveAttribute('aria-hidden', 'true')
   })
 })

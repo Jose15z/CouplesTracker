@@ -33,7 +33,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Sheet } from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/Toast'
 import { SchedulePlanSheet, LogEncounterSheet } from './AgendaSheets'
-import { BombMarker, OvulationMarker } from './DayMarkers'
+import { EncounterMarker, OvulationMarker } from './DayMarkers'
 import { CellChip, LegendItem, MonthGrid } from './MonthGrid'
 import { useShell } from '../../app/shellContext'
 import { formatDate, formatFullDay, parseISODate, toISODate, todayISO } from '../../lib/dates'
@@ -138,7 +138,7 @@ function DayAgenda({
             {encounters.map((encounter) => (
               <li key={encounter.id} className="flex items-start gap-3 rounded-[16px] border border-border bg-surface p-3.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-peach-soft">
-                  <BombMarker size="md" />
+                  <EncounterMarker size="md" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-medium text-ink">
@@ -357,7 +357,7 @@ export function AgendaPage() {
               dots: (
                 <>
                   {dayPlans.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-lavender" />}
-                  {dayEncounters.length > 0 && <BombMarker />}
+                  {dayEncounters.length > 0 && <EncounterMarker />}
                   {dayBirthdays.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-teal" />}
                 </>
               ),
@@ -380,7 +380,7 @@ export function AgendaPage() {
                     ))}
                     {dayEncounters.length > 0 && (
                       <CellChip tone="bg-peach-soft text-peach">
-                        <BombMarker />
+                        <EncounterMarker />
                         {dayEncounters.length > 1 && <span>×{dayEncounters.length}</span>}
                       </CellChip>
                     )}
@@ -392,7 +392,7 @@ export function AgendaPage() {
           footer={
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               <LegendItem swatch={<span className="h-2 w-2 rounded-full bg-lavender" />} label={t('agenda.legend.plan')} />
-              <LegendItem swatch={<BombMarker />} label={t('agenda.legend.encounter')} />
+              <LegendItem swatch={<EncounterMarker />} label={t('agenda.legend.encounter')} />
               <LegendItem swatch={<OvulationMarker />} label={t('agenda.legend.ovulation')} />
               <LegendItem swatch={<span className="h-2 w-2 rounded-full bg-teal" />} label={t('agenda.legend.birthday')} />
             </div>

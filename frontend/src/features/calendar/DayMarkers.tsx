@@ -1,3 +1,6 @@
+import { Flame, Sparkle } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
 type MarkerProps = {
   /** "sm" fits a day cell; "md" is for legends and day details. */
   size?: 'sm' | 'md'
@@ -9,29 +12,24 @@ function a11y(title?: string) {
   return title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true as const }
 }
 
-/** A day with a logged encounter. */
-export function BombMarker({ size = 'sm', title }: MarkerProps) {
+function Marker({ icon: Icon, tone, size = 'sm', title }: MarkerProps & { icon: LucideIcon; tone: string }) {
+  const md = size === 'md'
   return (
     <span
       {...a11y(title)}
-      className={`inline-block leading-none ${size === 'md' ? 'text-[15px]' : 'text-[10px]'}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full ${tone} ${md ? 'h-6 w-6' : 'h-3.5 w-3.5'}`}
     >
-      💣
+      <Icon size={md ? 14 : 9} strokeWidth={md ? 2 : 2.6} aria-hidden="true" />
     </span>
   )
 }
 
-/** Estimated ovulation: a bomb sitting inside a flame. */
-export function OvulationMarker({ size = 'sm', title }: MarkerProps) {
-  const flame = size === 'md' ? 'text-[19px]' : 'text-[13px]'
-  const bomb = size === 'md' ? 'text-[9px]' : 'text-[6.5px]'
-  return (
-    <span
-      {...a11y(title)}
-      className={`relative inline-flex items-center justify-center leading-none ${flame}`}
-    >
-      🔥
-      <span className={`absolute inset-x-0 bottom-[16%] text-center leading-none ${bomb}`}>💣</span>
-    </span>
-  )
+/** A day with a logged encounter. */
+export function EncounterMarker(props: MarkerProps) {
+  return <Marker icon={Flame} tone="bg-peach-soft text-peach" {...props} />
+}
+
+/** Estimated ovulation, in the fertile-window colour. */
+export function OvulationMarker(props: MarkerProps) {
+  return <Marker icon={Sparkle} tone="bg-teal text-on-accent" {...props} />
 }

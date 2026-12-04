@@ -44,7 +44,7 @@ import {
 } from '../../lib/dates'
 import i18n from '../../i18n'
 import { LineChart } from '../trends/charts'
-import { BombMarker } from '../calendar/DayMarkers'
+import { EncounterMarker } from '../calendar/DayMarkers'
 import { LogPeriodSheet } from '../calendar/LogPeriodSheet'
 import { UpcomingList } from './UpcomingList'
 import type { UpcomingEvent } from './upcoming'
@@ -550,7 +550,7 @@ export function MiniCalendarWidget() {
               {i + 1}
               <span aria-hidden="true" className="absolute bottom-0.5 flex gap-0.5">
                 {planDays.has(iso) && <span className={`h-1 w-1 rounded-full ${isToday ? 'bg-on-accent' : 'bg-lavender'}`} />}
-                {encounterDays.has(iso) && <BombMarker />}
+                {encounterDays.has(iso) && <EncounterMarker />}
               </span>
             </Link>
           )
@@ -562,7 +562,7 @@ export function MiniCalendarWidget() {
           {t('agenda.legend.plan')}
         </span>
         <span className="flex items-center gap-1.5">
-          <BombMarker />
+          <EncounterMarker />
           {t('agenda.legend.encounter')}
         </span>
       </p>

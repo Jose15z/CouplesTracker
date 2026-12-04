@@ -11,7 +11,7 @@ import { CellChip, LegendItem, MonthGrid } from './MonthGrid'
 import { useShell } from '../../app/shellContext'
 import { phaseTone } from '../dashboard/dashboardData'
 import { LogPeriodSheet } from './LogPeriodSheet'
-import { BombMarker, OvulationMarker } from './DayMarkers'
+import { EncounterMarker, OvulationMarker } from './DayMarkers'
 import { formatFullDay, parseISODate, toISODate, todayISO } from '../../lib/dates'
 import type { CycleDay, Encounter, Milestone } from '../../lib/types'
 
@@ -141,7 +141,7 @@ export function PartnerCalendarPage() {
               dots: (
                 <>
                   {events.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-plum" />}
-                  {hasEncounter && <BombMarker />}
+                  {hasEncounter && <EncounterMarker />}
                 </>
               ),
               chips:
@@ -155,7 +155,7 @@ export function PartnerCalendarPage() {
                     ))}
                     {hasEncounter && (
                       <CellChip tone="bg-peach-soft text-peach">
-                        <BombMarker />
+                        <EncounterMarker />
                       </CellChip>
                     )}
                   </>
@@ -171,7 +171,7 @@ export function PartnerCalendarPage() {
               />
               <LegendItem swatch={<span className="h-3 w-3 rounded-[4px] bg-teal-soft" />} label={t('calendar.legend.fertile')} />
               <LegendItem swatch={<OvulationMarker />} label={t('calendar.legend.ovulation')} />
-              <LegendItem swatch={<BombMarker />} label={t('calendar.legend.encounter')} />
+              <LegendItem swatch={<EncounterMarker />} label={t('calendar.legend.encounter')} />
               <LegendItem swatch={<span className="h-2 w-2 rounded-full bg-plum" />} label={t('calendar.legend.event')} />
             </div>
           }
@@ -219,7 +219,7 @@ export function PartnerCalendarPage() {
               ))}
               {selectedEncounters.map((encounter) => (
                 <li key={encounter.id} className="flex items-start gap-2.5 rounded-[14px] bg-peach-soft px-3 py-2.5 text-[13.5px] text-ink">
-                  <BombMarker size="md" />
+                  <EncounterMarker size="md" />
                   <span>
                     {t('calendar.legend.encounter')}
                     {encounter.notes && <span className="block text-[12.5px] text-ink-3">{encounter.notes}</span>}
