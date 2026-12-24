@@ -46,7 +46,7 @@ function LinkRow({ link }: { link: LinkedRelationship }) {
             onClick={() => setConfirm(true)}
             aria-label={t('link.unlink')}
             title={t('link.unlink')}
-            className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-danger"
+            className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-danger"
           >
             <Unlink size={14} />
           </button>

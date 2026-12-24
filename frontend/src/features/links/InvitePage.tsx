@@ -89,10 +89,10 @@ export function InvitePage() {
   return (
     <AuthLayout title={t('invite.title')}>
       <div className="card p-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[9px] bg-accent-soft text-accent">
           <Link2 size={19} aria-hidden="true" />
         </div>
-        <p className="mt-4 font-display text-[21px] font-medium leading-snug tracking-tight text-ink">
+        <p className="mt-4 font-display text-[21px] font-semibold leading-snug tracking-tight text-ink">
           {t('invite.headline', { inviter: preview.inviterDisplayName, name: preview.partnerName })}
         </p>
         {preview.relationshipType && (

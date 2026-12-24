@@ -819,4 +819,89 @@ class ApiIntegrationTest {
         return UUID.fromString(objectMapper.readTree(result.getResponse().getContentAsString())
                 .get("id").asText());
     }
+
+    @Test
+    @Order(90)
+    void dailyQuestionHidesTheOtherAnswerUntilYouReply() throws Exception {
+        String owner = "Bearer " + register("dq_owner", "password-q1");
+        String linked = "Bearer " + register("dq_linked", "password-q2");
+        String outsider = "Bearer " + register("dq_outsider", "password-q3");
+        MvcResult created = mockMvc.perform(post("/api/partners").header("Authorization", owner)
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"name\":\"Quinn\",\"relationshipType\":\"DATING\",\"consentConfirmed\":true}"))
+                .andExpect(status().isCreated()).andReturn();
+        String partnerId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
+        String path = "/api/partners/" + partnerId + "/daily-question";
+
+        mockMvc.perform(get(path).header("Authorization", owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linked").value(false))
+                .andExpect(jsonPath("$.partnerAnswered").value(false));
+
+        MvcResult invite = mockMvc.perform(post("/api/partners/" + partnerId + "/invite")
+                .header("Authorization", owner)).andReturn();
+        String url = objectMapper.readTree(invite.getResponse().getContentAsString()).get("url").asText();
+        mockMvc.perform(post("/api/invites/" + url.substring(url.lastIndexOf('/') + 1) + "/accept")
+                .header("Authorization", linked)).andExpect(status().is2xxSuccessful());
+
+        // Editable while the other person has not answered.
+        for (String text : new String[]{"first draft", "the beach"}) {
+            mockMvc.perform(post(path).header("Authorization", owner).contentType(APPLICATION_JSON)
+                            .content("{\"answer\":\"" + text + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.myAnswer").value(text));
+        }
+        // The linked person learns that an answer exists, not what it says.
+        MvcResult hidden = mockMvc.perform(get(path).header("Authorization", linked))
+                .andExpect(jsonPath("$.partnerAnswered").value(true))
+                .andExpect(jsonPath("$.partnerAnswer").isEmpty())
+                .andReturn();
+        assertThat(hidden.getResponse().getContentAsString()).doesNotContain("the beach");
+
+        mockMvc.perform(post(path).header("Authorization", linked).contentType(APPLICATION_JSON)
+                        .content("{\"answer\":\"the mountains\"}"))
+                .andExpect(jsonPath("$.partnerAnswer").value("the beach"));
+        mockMvc.perform(get(path + "/history").header("Authorization", owner))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].partnerAnswer").value("the mountains"));
+        // Revealed answers are final.
+        mockMvc.perform(post(path).header("Authorization", owner).contentType(APPLICATION_JSON)
+                        .content("{\"answer\":\"mountains too\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("question.revealed"));
+
+        mockMvc.perform(get(path).header("Authorization", outsider)).andExpect(status().isNotFound());
+        mockMvc.perform(post(path).header("Authorization", owner).contentType(APPLICATION_JSON)
+                .content("{\"answer\":\"  \"}")).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/users/me/export").header("Authorization", owner))
+                .andExpect(jsonPath("$.dailyAnswers[0].answer").value("the beach"));
+    }
+
+    @Test
+    @Order(91)
+    void progressAndRecapCountOnlyTheCallersData() throws Exception {
+        String me = "Bearer " + register("prog_me", "password-p1");
+        String other = "Bearer " + register("prog_other", "password-p2");
+        MvcResult created = mockMvc.perform(post("/api/partners").header("Authorization", me)
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"name\":\"Robin\",\"relationshipType\":\"DATING\",\"consentConfirmed\":true}"))
+                .andExpect(status().isCreated()).andReturn();
+        String partnerId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
+        mockMvc.perform(post("/api/check-ins").header("Authorization", me).contentType(APPLICATION_JSON)
+                        .content("{\"partnerId\":\"" + partnerId + "\",\"mood\":\"CALM\",\"energyLevel\":3,\"stressLevel\":2}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/progress/me").header("Authorization", me))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.currentStreak").value(1))
+                .andExpect(jsonPath("$.checkedInToday").value(true));
+        mockMvc.perform(get("/api/progress/recap").header("Authorization", me))
+                .andExpect(jsonPath("$.checkInDays").value(1))
+                .andExpect(jsonPath("$.topMood").value("CALM"));
+        mockMvc.perform(get("/api/progress/me").header("Authorization", other))
+                .andExpect(jsonPath("$.checkInDays").value(0));
+        mockMvc.perform(get("/api/progress/recap?year=3000").header("Authorization", me))
+                .andExpect(status().isUnprocessableEntity());
+        mockMvc.perform(get("/api/progress/me")).andExpect(status().isUnauthorized());
+    }
 }

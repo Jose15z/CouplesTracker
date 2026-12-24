@@ -72,7 +72,7 @@ export function OnboardingCard({ dashboard }: { dashboard: Dashboard }) {
           onClick={dismiss}
           aria-label={t('onboarding.dismiss')}
           title={t('onboarding.dismiss')}
-          className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+          className=" flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
         >
           <X size={14} />
         </button>

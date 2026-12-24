@@ -30,6 +30,9 @@ import { SettingsPage } from './features/settings/SettingsPage'
 import { PrivacyPage } from './features/settings/PrivacyPage'
 import { NotFoundPage } from './app/NotFoundPage'
 import { InvitePage } from './features/links/InvitePage'
+import { SealsPage } from './features/seals/SealsPage'
+import { QuestionPage } from './features/question/QuestionPage'
+import { RecapPage } from './features/recap/RecapPage'
 import { TrendsPage } from './features/trends/TrendsPage'
 
 initTheme()
@@ -63,6 +66,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
               </Route>
               <Route element={<RequireAuth />}>
+                <Route path="/recap" element={<RecapPage />} />
                 <Route element={<AppShell />}>
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/partners" element={<PartnersPage />} />
@@ -71,6 +75,8 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="/partners/:id/timeline" element={<TimelinePage />} />
                   <Route path="/calendar" element={<AgendaPage />} />
                   <Route path="/check-in" element={<CheckInPage />} />
+                  <Route path="/question" element={<QuestionPage />} />
+                  <Route path="/seals" element={<SealsPage />} />
                   <Route path="/stats" element={<StatsPage />} />
                   <Route path="/trends" element={<TrendsPage />} />
                   <Route path="/leaderboard" element={<LeaderboardPage />} />

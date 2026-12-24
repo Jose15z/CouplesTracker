@@ -49,6 +49,7 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { useToast } from '../../components/ui/Toast'
 import { LanguageToggle } from './LanguageToggle'
 import { errorMessage } from '../../lib/errors'
+import { setSoundEnabled, useSoundEnabled } from '../../lib/feedback'
 import { getThemePreference, setThemePreference } from '../../lib/theme'
 import type { ThemePreference } from '../../lib/theme'
 import type { RelationshipSituation } from '../../lib/types'
@@ -78,6 +79,7 @@ export function SettingsPage() {
   const [situation, setSituation] = useState<RelationshipSituation>(
     user?.relationshipSituation ?? 'SINGLE',
   )
+  const sound = useSoundEnabled()
   const [theme, setTheme] = useState<ThemePreference>(getThemePreference())
   const [passwords, setPasswords] = useState({ current: '', next: '' })
   const [passwordError, setPasswordError] = useState<string | null>(null)
@@ -149,8 +151,8 @@ export function SettingsPage() {
       <section className="hero-surface flex flex-col gap-5 p-6 md:flex-row md:items-center md:p-8">
         <Avatar emoji={user.avatarEmoji} name={user.displayName} size="xl" imageUrl={avatarUrl} ring />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[30px] font-medium leading-tight">{user.displayName}</p>
-          <p className="mt-0.5 truncate text-[14px] text-hero-ink/70">
+          <p className="truncate font-display text-[30px] font-semibold leading-tight">{user.displayName}</p>
+          <p className="mt-0.5 truncate text-[14px] text-ink-2">
             @{user.username} · {user.email}
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -182,7 +184,7 @@ export function SettingsPage() {
       <div className="space-y-5">
       {/* Profile */}
       <section className="card p-5 md:p-6">
-        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.profile')}</h2>
+        <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.profile')}</h2>
 
         {/* Profile photo */}
         <div className="mt-4 flex items-center gap-4">
@@ -290,11 +292,11 @@ export function SettingsPage() {
       {/* Appearance & language */}
       <section className="card p-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.language')}</h2>
+          <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.language')}</h2>
           <LanguageToggle />
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.theme')}</h2>
+          <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.theme')}</h2>
           <SegmentedControl
             ariaLabel={t('settings.theme')}
             options={[
@@ -305,6 +307,9 @@ export function SettingsPage() {
             value={theme}
             onChange={changeTheme}
           />
+        </div>
+        <div className="mt-4 border-t border-border pt-2">
+          <Switch checked={sound} onChange={setSoundEnabled} label={t('settings.sound')} description={t('settings.soundHint')} />
         </div>
       </section>
 
@@ -336,7 +341,7 @@ export function SettingsPage() {
       <div className="space-y-5">
       {/* Password */}
       <section className="card p-5 md:p-6">
-        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.password')}</h2>
+        <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.password')}</h2>
         <div className="mt-3 space-y-4">
           <Field label={t('settings.currentPassword')} htmlFor="settings-current-password">
             <Input
@@ -376,7 +381,7 @@ export function SettingsPage() {
       {/* Plan & billing */}
       <section className="card p-5 md:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.plan')}</h2>
+          <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.plan')}</h2>
           {billing && (
             <Tag tone={billing.plan === 'PRO' ? 'accent' : 'neutral'}>
               {billing.plan === 'PRO' ? t('settings.planPro') : t('settings.planFree')}
@@ -428,7 +433,7 @@ export function SettingsPage() {
 
       {/* Reminders (Web Push) */}
       <section className="card p-5 md:p-6">
-        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.reminders')}</h2>
+        <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.reminders')}</h2>
         {!pushSupported() ? (
           <p className="mt-2 text-[13px] leading-relaxed text-ink-3">{t('settings.remindersUnsupported')}</p>
         ) : pushConfig && !pushConfig.enabled ? (
@@ -479,7 +484,7 @@ export function SettingsPage() {
 
       {/* Sessions, data portability, deletion */}
       <section className="card p-5 md:p-6">
-        <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('settings.security')}</h2>
+        <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('settings.security')}</h2>
         <div className="mt-3 divide-y divide-border">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="min-w-0">

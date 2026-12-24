@@ -3,6 +3,7 @@ package com.couplestracker.application;
 import com.couplestracker.api.dto.CheckInDtos.CheckInResponse;
 import com.couplestracker.api.dto.CycleDtos.CycleProfileResponse;
 import com.couplestracker.api.dto.CycleDtos.PeriodRecordResponse;
+import com.couplestracker.api.dto.DailyQuestionDtos.AnswerExport;
 import com.couplestracker.api.dto.DatePlanDtos.DatePlanResponse;
 import com.couplestracker.api.dto.EncounterDtos.EncounterResponse;
 import com.couplestracker.api.dto.MilestoneDtos.MilestoneResponse;
@@ -14,6 +15,7 @@ import com.couplestracker.domain.model.Relationship;
 import com.couplestracker.domain.model.User;
 import com.couplestracker.domain.service.DomainRuleException;
 import com.couplestracker.repository.CycleProfileRepository;
+import com.couplestracker.repository.DailyAnswerRepository;
 import com.couplestracker.repository.DatePlanRepository;
 import com.couplestracker.repository.EncounterRepository;
 import com.couplestracker.repository.LeaderboardProfileRepository;
@@ -58,6 +60,7 @@ public class AccountService {
     private final DatePlanRepository datePlanRepository;
     private final EncounterRepository encounterRepository;
     private final WishlistRepository wishlistRepository;
+    private final DailyAnswerRepository dailyAnswerRepository;
     private final LeaderboardProfileRepository leaderboardProfileRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final AvatarService avatarService;
@@ -75,6 +78,7 @@ public class AccountService {
                           DatePlanRepository datePlanRepository,
                           EncounterRepository encounterRepository,
                           WishlistRepository wishlistRepository,
+                          DailyAnswerRepository dailyAnswerRepository,
                           LeaderboardProfileRepository leaderboardProfileRepository,
                           RefreshTokenRepository refreshTokenRepository,
                           AvatarService avatarService,
@@ -91,6 +95,7 @@ public class AccountService {
         this.datePlanRepository = datePlanRepository;
         this.encounterRepository = encounterRepository;
         this.wishlistRepository = wishlistRepository;
+        this.dailyAnswerRepository = dailyAnswerRepository;
         this.leaderboardProfileRepository = leaderboardProfileRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.avatarService = avatarService;
@@ -141,6 +146,8 @@ public class AccountService {
                 .map(plan -> DatePlanResponse.from(plan, names.get(plan.getPartnerId()))).toList());
         out.put("encounters", encounterRepository.findByOwnerUserIdOrderByDateAscCreatedAtAscIdAsc(userId)
                 .stream().map(e -> EncounterResponse.from(e, names.get(e.getPartnerId()))).toList());
+        out.put("dailyAnswers", dailyAnswerRepository.findByAuthorUserIdOrderByAnswerDateDesc(userId).stream()
+                .map(AnswerExport::from).toList());
         leaderboardProfileRepository.findById(userId).ifPresent(profile -> out.put("leaderboardProfile",
                 Map.of("enabled", profile.isEnabled(),
                         "publicAlias", profile.getPublicAlias() == null ? "" : profile.getPublicAlias(),

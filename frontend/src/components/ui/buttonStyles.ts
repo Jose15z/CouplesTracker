@@ -4,9 +4,9 @@ export type Size = 'sm' | 'md' | 'lg'
 
 export const buttonVariants: Record<Variant, string> = {
   primary:
-    'bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(64_34_46/0.16),0_6px_16px_-8px_var(--accent)] hover:bg-accent-strong disabled:hover:bg-accent',
+    'bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_3px_0_color-mix(in_srgb,var(--accent)_62%,black)] hover:brightness-110 active:shadow-[0_1px_0_color-mix(in_srgb,var(--accent)_62%,black)]',
   secondary:
-    'border border-border-strong bg-surface text-ink shadow-card hover:bg-surface-2',
+    'border border-border-strong bg-surface text-ink shadow-[0_3px_0_var(--surface-3)] hover:bg-surface-2 active:shadow-[0_1px_0_var(--surface-3)]',
   ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
   danger: 'border border-danger/30 bg-surface text-danger hover:bg-danger-soft',
   soft: 'bg-accent-soft text-accent hover:bg-blush',
@@ -19,7 +19,7 @@ export const buttonSizes: Record<Size, string> = {
 }
 
 export const buttonBase =
-  'inline-flex items-center justify-center rounded-[var(--radius-control)] font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 ease-[var(--ease-out-soft)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100'
+  'inline-flex items-center justify-center rounded-[var(--radius-control)] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform,filter] duration-100 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0'
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', extra = '') {
   return `${buttonBase} ${buttonVariants[variant]} ${buttonSizes[size]} ${extra}`

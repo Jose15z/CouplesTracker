@@ -179,13 +179,13 @@ export function PartnerCalendarPage() {
 
         <aside className="card h-fit p-5 lg:sticky lg:top-24">
           <p className="eyebrow">{t('ui.calendar.dayAgenda')}</p>
-          <h2 className="mt-1 font-display text-[22px] font-medium leading-tight text-ink">
+          <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight text-ink">
             {formatFullDay(parseISODate(selected))}
           </h2>
 
           {selectedInfo?.phase ? (
             <div
-              className="mt-4 rounded-[16px] p-4"
+              className="mt-4 rounded-[10px] p-4"
               style={{ background: phaseTone[selectedInfo.phase].soft }}
             >
               <div className="flex items-center justify-between gap-2">

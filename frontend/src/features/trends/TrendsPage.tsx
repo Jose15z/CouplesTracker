@@ -21,7 +21,7 @@ function Stat({ label, value, decimals = 0 }: { label: string; value: number | n
   return (
     <div className="card p-4 md:p-5">
       <p className="text-[12.5px] text-ink-3">{label}</p>
-      <p className="mt-2 font-display text-[32px] font-medium leading-none text-ink">
+      <p className="mt-2 font-display text-[32px] font-semibold leading-none text-ink">
         {value === null ? '—' : <AnimatedNumber value={value} decimals={decimals} />}
       </p>
     </div>

@@ -26,7 +26,7 @@ const toneClasses: Record<Tone, string> = {
 export function Tag({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium ${toneClasses[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11.5px] font-semibold ${toneClasses[tone]}`}
     >
       {children}
     </span>

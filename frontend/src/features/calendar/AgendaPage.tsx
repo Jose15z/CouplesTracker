@@ -86,25 +86,25 @@ function DayAgenda({
           transition={{ duration: 0.2 }}
         >
           <p className="eyebrow">{t('ui.calendar.dayAgenda')}</p>
-          <h2 className="mt-1 font-display text-[22px] font-medium leading-tight text-ink">
+          <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight text-ink">
             {formatFullDay(parseISODate(iso))}
           </h2>
 
           <ul className="mt-4 space-y-2">
             {ovulations.map((name) => (
-              <li key={`ov-${name}`} className="flex items-center gap-3 rounded-[16px] bg-teal-soft px-3.5 py-3 text-[13.5px] font-medium text-teal">
+              <li key={`ov-${name}`} className="flex items-center gap-3 rounded-[10px] bg-teal-soft px-3.5 py-3 text-[13.5px] font-medium text-teal">
                 <OvulationMarker size="md" />
                 {t('agenda.ovulationOf', { name })}
               </li>
             ))}
             {birthdays.map((name) => (
-              <li key={`bd-${name}`} className="flex items-center gap-3 rounded-[16px] bg-teal-soft px-3.5 py-3 text-[13.5px] font-medium text-teal">
+              <li key={`bd-${name}`} className="flex items-center gap-3 rounded-[10px] bg-teal-soft px-3.5 py-3 text-[13.5px] font-medium text-teal">
                 <Gift size={16} aria-hidden="true" />
                 {t('agenda.birthday', { name })}
               </li>
             ))}
             {plans.map((plan) => (
-              <li key={plan.id} className="flex gap-3 rounded-[16px] border border-border bg-surface p-3.5">
+              <li key={plan.id} className="flex gap-3 rounded-[10px] border border-border bg-surface p-3.5">
                 <span className="w-1 shrink-0 rounded-full bg-lavender" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[14.5px] font-medium text-ink">{plan.title}</p>
@@ -129,15 +129,15 @@ function DayAgenda({
                   type="button"
                   onClick={() => onDeletePlan(plan.id)}
                   aria-label={`${t('common.delete')}: ${plan.title}`}
-                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 size={15} />
                 </button>
               </li>
             ))}
             {encounters.map((encounter) => (
-              <li key={encounter.id} className="flex items-start gap-3 rounded-[16px] border border-border bg-surface p-3.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-peach-soft">
+              <li key={encounter.id} className="flex items-start gap-3 rounded-[10px] border border-border bg-surface p-3.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-peach-soft">
                   <EncounterMarker size="md" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -150,7 +150,7 @@ function DayAgenda({
                   type="button"
                   onClick={() => onDeleteEncounter(encounter.id)}
                   aria-label={t('common.delete')}
-                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+                  className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -158,7 +158,7 @@ function DayAgenda({
             ))}
           </ul>
           {empty && (
-            <p className="mt-3 rounded-[16px] border border-dashed border-border-strong px-4 py-5 text-center text-[13.5px] text-ink-3">
+            <p className="mt-3 rounded-[10px] border border-dashed border-border-strong px-4 py-5 text-center text-[13.5px] text-ink-3">
               {t('agenda.nothingThatDay')}
             </p>
           )}
@@ -438,7 +438,7 @@ export function AgendaPage() {
               <li key={partner.id} className="shrink-0">
                 <Link
                   to={`/partners/${partner.id}/calendar`}
-                  className="flex h-12 items-center gap-2.5 rounded-full border border-border pl-1.5 pr-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-surface-2"
+                  className="flex h-12 items-center gap-2.5 rounded-[9px] border border-border pl-1.5 pr-3 text-[13.5px] font-medium text-ink transition-colors hover:bg-surface-2"
                 >
                   <Avatar emoji={partner.avatarEmoji} name={partner.name} size="sm" />
                   {partner.nickname ?? partner.name}
@@ -455,7 +455,7 @@ export function AgendaPage() {
         type="button"
         onClick={() => setAddOpen(true)}
         aria-label={t('ui.quick.add')}
-        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-[0_12px_28px_-10px_var(--accent)] active:scale-95 md:hidden"
+        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-[9px] bg-accent text-on-accent shadow-[0_12px_28px_-10px_var(--accent)] active:scale-95 md:hidden"
       >
         <Plus size={24} />
       </button>
@@ -467,7 +467,7 @@ export function AgendaPage() {
               setAddOpen(false)
               setPlanOpen(true)
             }}
-            className="flex min-h-14 w-full items-center gap-3 rounded-[16px] px-2 text-left hover:bg-surface-2"
+            className="flex min-h-14 w-full items-center gap-3 rounded-[10px] px-2 text-left hover:bg-surface-2"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-lavender-soft text-lavender">
               <CalendarPlus size={18} aria-hidden="true" />
@@ -481,7 +481,7 @@ export function AgendaPage() {
                 setAddOpen(false)
                 setLogOpen(true)
               }}
-              className="flex min-h-14 w-full items-center gap-3 rounded-[16px] px-2 text-left hover:bg-surface-2"
+              className="flex min-h-14 w-full items-center gap-3 rounded-[10px] px-2 text-left hover:bg-surface-2"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-peach-soft text-peach">
                 <Flame size={18} aria-hidden="true" />

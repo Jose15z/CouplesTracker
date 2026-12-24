@@ -20,7 +20,7 @@ export function PageHeader({ title, description, eyebrow, actions, back }: PageH
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-          <h1 className="font-display text-[28px] font-medium leading-[1.1] tracking-[-0.015em] text-ink md:text-[34px]">
+          <h1 className="font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.01em] text-ink md:text-[34px]">
             {title}
           </h1>
           {description && (
@@ -37,7 +37,7 @@ export function BackLink({ to, label }: { to: string; label: string }) {
   return (
     <Link
       to={to}
-      className="-ml-1.5 mb-3 inline-flex h-9 items-center gap-1 rounded-full pl-1 pr-3 text-[13px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+      className="-ml-1.5 mb-3 inline-flex h-9 items-center gap-1 rounded-[9px] pl-1 pr-3 text-[13px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
     >
       <ChevronLeft size={16} aria-hidden="true" />
       {label}

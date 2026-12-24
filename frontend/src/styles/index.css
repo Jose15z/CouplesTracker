@@ -1,137 +1,157 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource/chakra-petch/latin-500.css';
+@import '@fontsource/chakra-petch/latin-600.css';
+@import '@fontsource/chakra-petch/latin-700.css';
+@import '@fontsource-variable/jetbrains-mono';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Couples Tracker design system.
+ * Couples Tracker design system: a handheld relationship dex.
  *
- * Canvas: ivory, cream and warm grey by day; deep plum and warm charcoal by
- * night (designed, not inverted). One brand accent (dusty rose deepening to
- * burgundy) carries actions and focus; the supporting hues each have a job:
+ * Two materials. The SHELL is the device body (raspberry plastic, dark bezel,
+ * physical keys) and only appears in the app chrome. The SCREEN is where every
+ * page lives: a pale reflective LCD by day, a backlit one by night. One accent
+ * (the shell colour) carries actions; supporting hues each have a job:
  *   rose      menstruation / period
  *   teal      fertile window, ovulation, "linked" and shared states
  *   plum      relationship events, milestones, observations
- *   lavender  plans and dates
+ *   lavender  plans, dates and the question of the day
  *   peach     encounters, XP and streaks
  *   coral     alerts that are warm rather than dangerous
- * Every hue has a -soft partner for tinted surfaces. Semantic variables flip
- * under .dark, so components rarely need dark: prefixes.
+ * Semantic variables flip under .dark, so components rarely need dark: prefixes.
  */
 :root {
   color-scheme: light;
-  --bg: #fbf7f3;
-  --surface: #fffdfb;
-  --surface-2: #f5eee8;
-  --surface-3: #ede3db;
-  --border: rgb(64 34 46 / 0.09);
-  --border-strong: rgb(64 34 46 / 0.17);
-  --ink: #2a1d24;
-  --ink-2: #63515a;
-  --ink-3: #82707a;
+  --shell: #b01c48;
+  --shell-hi: #cf3a63;
+  --shell-lo: #7f0f31;
+  --shell-ink: #fff1f4;
+  --shell-ink-2: #ffc9d6;
+  --bezel: #24161c;
+  --lens: #63e6d0;
 
-  --accent: #9c3b5c;
-  --accent-strong: #842f4c;
-  --accent-soft: #f8e5eb;
+  --bg: #e9eee8;
+  --surface: #f9fbf7;
+  --surface-2: #e4eae2;
+  --surface-3: #d2dbd1;
+  --border: rgb(28 45 38 / 0.14);
+  --border-strong: rgb(28 45 38 / 0.28);
+  --ink: #17211d;
+  --ink-2: #43524b;
+  --ink-3: #5b6a62;
+
+  --accent: #a81843;
+  --accent-strong: #7f0f31;
+  --accent-soft: #f7dde4;
   --on-accent: #ffffff;
-  --blush: #f3d3dc;
-  --burgundy: #6f2139;
+  --blush: #f1c6d2;
+  --burgundy: #7f0f31;
 
-  --rose: #c0334f;
-  --rose-soft: #fbe3e8;
-  --teal: #23786a;
-  --teal-soft: #dff0ea;
-  --plum: #6d3c66;
-  --plum-soft: #f1e5ef;
-  --lavender: #5f55a1;
-  --lavender-soft: #ebe8f7;
-  --peach: #ad5434;
-  --peach-soft: #fcebe1;
-  --coral: #c24e3b;
-  --coral-soft: #fce5e0;
+  --rose: #c0264a;
+  --rose-soft: #fadde3;
+  --teal: #0f6f63;
+  --teal-soft: #cfeae3;
+  --plum: #74357a;
+  --plum-soft: #efdff0;
+  --lavender: #4a4bb0;
+  --lavender-soft: #e0e2f8;
+  --peach: #a3480f;
+  --peach-soft: #fbe3cf;
+  --coral: #b83f2c;
+  --coral-soft: #fbdcd5;
 
-  --success: #3a7a4c;
-  --warning: #93650f;
-  --danger: #b0392f;
-  --danger-soft: #fbe5e1;
-  --ring: rgb(156 59 92 / 0.24);
+  --success: #2b7040;
+  --warning: #80560a;
+  --danger: #ad2f24;
+  --danger-soft: #fadfda;
+  --ring: rgb(168 24 67 / 0.24);
 
   /* Chart series: validated for lightness, CVD separation and contrast. */
-  --chart-me: #9c3b5c;
-  --chart-partner: #23867a;
+  --chart-me: #a81843;
+  --chart-partner: #1a8073;
 
-  /* Atmosphere for hero surfaces: blush, peach and lavender washes. */
-  --hero-a: #f7dbe3;
-  --hero-b: #fbe6d8;
-  --hero-c: #e6e1f6;
-  --hero-ink: #3a1a29;
+  --hero-ink: #17211d;
+  --grid: rgb(28 45 38 / 0.07);
 
-  --elev-1: 0 1px 2px rgb(64 34 46 / 0.05);
-  --elev-2: 0 1px 2px rgb(64 34 46 / 0.05), 0 12px 32px -16px rgb(64 34 46 / 0.22);
-  --elev-3: 0 2px 8px rgb(64 34 46 / 0.07), 0 32px 72px -20px rgb(64 34 46 / 0.38);
-  --glass: rgb(255 253 251 / 0.78);
+  --elev-1: 0 1px 0 rgb(28 45 38 / 0.08);
+  --elev-2: 0 2px 0 rgb(28 45 38 / 0.1), 0 14px 28px -18px rgb(28 45 38 / 0.45);
+  --elev-3: 0 2px 0 rgb(28 45 38 / 0.12), 0 32px 64px -20px rgb(20 10 14 / 0.55);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #150f13;
-  --surface: #1e161b;
-  --surface-2: #281e24;
-  --surface-3: #32262d;
-  --border: rgb(255 228 240 / 0.08);
-  --border-strong: rgb(255 228 240 / 0.15);
-  --ink: #f5eaee;
-  --ink-2: #c7b4bd;
-  --ink-3: #9a8690;
+  --shell: #5c1330;
+  --shell-hi: #7d2445;
+  --shell-lo: #350817;
+  --shell-ink: #ffe9ef;
+  --shell-ink-2: #e3a5b8;
+  --bezel: #0b0709;
+  --lens: #63e6d0;
 
-  --accent: #ef9bb2;
-  --accent-strong: #f6b3c5;
-  --accent-soft: #3b2130;
-  --on-accent: #2a0d1a;
-  --blush: #4a2a3a;
-  --burgundy: #e48aa5;
+  --bg: #0d1513;
+  --surface: #14201d;
+  --surface-2: #1c2b27;
+  --surface-3: #283a35;
+  --border: rgb(205 255 236 / 0.11);
+  --border-strong: rgb(205 255 236 / 0.22);
+  --ink: #e6f3ed;
+  --ink-2: #adc2b9;
+  --ink-3: #889e95;
 
-  --rose: #f27c93;
-  --rose-soft: #3e1f28;
-  --teal: #6ccbb6;
-  --teal-soft: #17302a;
-  --plum: #d6a6cb;
-  --plum-soft: #33212f;
-  --lavender: #b6abef;
-  --lavender-soft: #26223a;
-  --peach: #f2a586;
-  --peach-soft: #3b261e;
-  --coral: #f28d78;
-  --coral-soft: #3c221e;
+  --accent: #ff8aa9;
+  --accent-strong: #ffa9c0;
+  --accent-soft: #42192a;
+  --on-accent: #33071a;
+  --blush: #5a2439;
+  --burgundy: #ff8aa9;
 
-  --success: #7fc48f;
-  --warning: #dcab4c;
-  --danger: #ef8579;
-  --danger-soft: #3c2421;
-  --ring: rgb(239 155 178 / 0.32);
+  --rose: #ff7d95;
+  --rose-soft: #44202a;
+  --teal: #63dcc6;
+  --teal-soft: #12382f;
+  --plum: #dea6e2;
+  --plum-soft: #35233a;
+  --lavender: #b0b3ff;
+  --lavender-soft: #24284a;
+  --peach: #ffad75;
+  --peach-soft: #40291a;
+  --coral: #ff9580;
+  --coral-soft: #43251f;
 
-  --chart-me: #ef9bb2;
-  --chart-partner: #5cc2ad;
+  --success: #7fd198;
+  --warning: #e5b452;
+  --danger: #ff8d80;
+  --danger-soft: #45241f;
+  --ring: rgb(255 138 169 / 0.32);
 
-  --hero-a: #3d1f30;
-  --hero-b: #33211f;
-  --hero-c: #252040;
-  --hero-ink: #fbeff4;
+  --chart-me: #ff8aa9;
+  --chart-partner: #55c9b4;
 
-  --elev-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --elev-2: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.7);
-  --elev-3: 0 2px 8px rgb(0 0 0 / 0.5), 0 32px 72px -16px rgb(0 0 0 / 0.8);
-  --glass: rgb(30 22 27 / 0.78);
+  --hero-ink: #e6f3ed;
+  --grid: rgb(205 255 236 / 0.05);
+
+  --elev-1: 0 1px 0 rgb(0 0 0 / 0.4);
+  --elev-2: 0 2px 0 rgb(0 0 0 / 0.4), 0 16px 36px -16px rgb(0 0 0 / 0.8);
+  --elev-3: 0 2px 0 rgb(0 0 0 / 0.5), 0 32px 72px -16px rgb(0 0 0 / 0.9);
 }
 
 @theme inline {
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-display: 'Chakra Petch', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
 
   /* 1440px: the contextual right panel appears. */
   --breakpoint-wide: 90rem;
 
+  --color-shell: var(--shell);
+  --color-shell-hi: var(--shell-hi);
+  --color-shell-lo: var(--shell-lo);
+  --color-shell-ink: var(--shell-ink);
+  --color-shell-ink-2: var(--shell-ink-2);
+  --color-bezel: var(--bezel);
+  --color-lens: var(--lens);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -170,9 +190,9 @@
   --shadow-overlay: var(--elev-3);
 
   /* Radius scale: controls < chips < cards < sheets < hero. */
-  --radius-control: 12px;
-  --radius-card: 20px;
-  --radius-sheet: 28px;
+  --radius-control: 9px;
+  --radius-card: 14px;
+  --radius-sheet: 22px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
@@ -215,39 +235,81 @@
 }
 
 @layer components {
-  /* The base container: hairline border, quiet elevation, generous radius. */
+  /* The base container: a module on the screen. */
   .card {
     border-radius: var(--radius-card);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     background-color: var(--surface);
     box-shadow: var(--elev-1);
   }
 
-  /* Hero wash: blush → peach → lavender, softly lit. */
+  /* Viewfinder: graph-paper screen with corner brackets around the subject. */
   .hero-surface {
+    position: relative;
     border-radius: var(--radius-card);
+    border: 1px solid var(--border-strong);
     color: var(--hero-ink);
     background:
-      radial-gradient(120% 140% at 0% 0%, var(--hero-a) 0%, transparent 55%),
-      radial-gradient(90% 120% at 100% 0%, var(--hero-c) 0%, transparent 60%),
-      radial-gradient(120% 120% at 60% 120%, var(--hero-b) 0%, transparent 60%),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 18px 18px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 18px 18px,
       var(--surface);
-    border: 1px solid var(--border);
   }
 
-  /* Bars that float over content (mobile header, tab bar). */
-  .glass {
-    background-color: var(--glass);
-    backdrop-filter: saturate(160%) blur(18px);
-    -webkit-backdrop-filter: saturate(160%) blur(18px);
+  .brackets::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    pointer-events: none;
+    --b: var(--accent);
+    background:
+      linear-gradient(var(--b) 0 0) 0 0 / 16px 2px,
+      linear-gradient(var(--b) 0 0) 0 0 / 2px 16px,
+      linear-gradient(var(--b) 0 0) 100% 0 / 16px 2px,
+      linear-gradient(var(--b) 0 0) 100% 0 / 2px 16px,
+      linear-gradient(var(--b) 0 0) 0 100% / 16px 2px,
+      linear-gradient(var(--b) 0 0) 0 100% / 2px 16px,
+      linear-gradient(var(--b) 0 0) 100% 100% / 16px 2px,
+      linear-gradient(var(--b) 0 0) 100% 100% / 2px 16px;
+    background-repeat: no-repeat;
   }
 
-  /* Small uppercase label above a group. */
+  /* The device body: moulded plastic, lit from above. */
+  .shell {
+    color: var(--shell-ink);
+    background: linear-gradient(180deg, var(--shell-hi) 0, var(--shell) 90px, var(--shell) 70%, var(--shell-lo) 100%);
+  }
+
+  /* A physical key: raised edge that sinks when pressed. */
+  .key {
+    background-color: var(--shell-lo);
+    color: var(--shell-ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 3px 0 rgb(0 0 0 / 0.32);
+    transition:
+      transform 90ms,
+      box-shadow 90ms,
+      background-color 150ms;
+  }
+  .key:hover {
+    background-color: color-mix(in srgb, var(--shell-lo) 80%, white);
+  }
+  .key:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 1px 0 rgb(0 0 0 / 0.32);
+  }
+  .shell :focus-visible {
+    outline-color: var(--shell-ink);
+  }
+
+  /* Readouts: small labels printed by the machine. */
   .eyebrow {
+    font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
     color: var(--ink-3);
   }
 
@@ -258,6 +320,13 @@
     background-size: 200% 100%;
     animation: skeleton 1.4s ease-in-out infinite;
   }
+}
+
+@utility bezel {
+  background-color: var(--bezel);
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.55),
+    0 1px 0 rgb(255 255 255 / 0.16);
 }
 
 @utility no-scrollbar {
@@ -281,6 +350,21 @@
   }
   to {
     background-position: -100% 0;
+  }
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
   }
 }
 
@@ -308,6 +392,16 @@
     opacity: 0;
     transform: translateY(-34px) scale(1);
   }
+}
+
+.scan-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-bottom: 2px solid var(--lens);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--lens) 30%, transparent), transparent 40%);
+  opacity: 0;
+  animation: scan 1.1s var(--ease-in-out-soft) 1;
 }
 
 .animate-soft-pulse {

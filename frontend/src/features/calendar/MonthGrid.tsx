@@ -60,7 +60,7 @@ export function MonthGrid({ month, onMonthChange, selected, onSelect, cell, foot
   return (
     <div className="card overflow-hidden p-3 md:p-5">
       <div className="mb-3 flex items-center justify-between gap-2 px-1">
-        <h2 aria-live="polite" className="truncate font-display text-[20px] font-medium tracking-tight text-ink md:text-[26px]">
+        <h2 aria-live="polite" className="truncate font-display text-[20px] font-semibold tracking-tight text-ink md:text-[26px]">
           {formatMonthYear(month)}
         </h2>
         <div className="flex items-center gap-1">
@@ -73,7 +73,7 @@ export function MonthGrid({ month, onMonthChange, selected, onSelect, cell, foot
                 onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1))
                 onSelect(today)
               }}
-              className="h-9 rounded-full px-3 text-[13px] font-medium text-accent transition-colors hover:bg-accent-soft"
+              className="h-9 rounded-[9px] px-3 text-[13px] font-medium text-accent transition-colors hover:bg-accent-soft"
             >
               {t('common.today')}
             </button>
@@ -82,7 +82,7 @@ export function MonthGrid({ month, onMonthChange, selected, onSelect, cell, foot
             type="button"
             onClick={() => go(-1)}
             aria-label={t('ui.calendar.prev')}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2"
+            className="flex h-10 w-10 items-center justify-center rounded-[9px] text-ink-2 transition-colors hover:bg-surface-2"
           >
             <ChevronLeft size={19} />
           </button>
@@ -90,7 +90,7 @@ export function MonthGrid({ month, onMonthChange, selected, onSelect, cell, foot
             type="button"
             onClick={() => go(1)}
             aria-label={t('ui.calendar.next')}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2"
+            className="flex h-10 w-10 items-center justify-center rounded-[9px] text-ink-2 transition-colors hover:bg-surface-2"
           >
             <ChevronRight size={19} />
           </button>

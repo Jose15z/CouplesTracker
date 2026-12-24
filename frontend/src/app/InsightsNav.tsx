@@ -10,6 +10,7 @@ import { motion } from 'motion/react'
 export function InsightsNav() {
   const { t } = useTranslation()
   const items = [
+    { to: '/seals', label: t('seal.nav') },
     { to: '/trends', label: t('nav.trends') },
     { to: '/stats', label: t('nav.stats') },
     { to: '/leaderboard', label: t('nav.leaderboard') },
@@ -17,13 +18,13 @@ export function InsightsNav() {
   ]
   return (
     <nav aria-label={t('nav.groupInsights')} className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-      <ul className="inline-flex min-w-max gap-1 rounded-full border border-border bg-surface-2 p-1">
+      <ul className="inline-flex min-w-max gap-1 rounded-[11px] border border-border-strong bg-surface-2 p-1">
         {items.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}
               className={({ isActive }) =>
-                `relative flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-colors ${
+                `relative flex h-9 items-center rounded-[8px] px-3.5 text-[13px] font-medium transition-colors ${
                   isActive ? 'text-ink' : 'text-ink-2 hover:text-ink'
                 }`
               }
@@ -33,7 +34,7 @@ export function InsightsNav() {
                   {isActive && (
                     <motion.span
                       layoutId="insights-nav"
-                      className="absolute inset-0 rounded-full bg-surface shadow-card"
+                      className="absolute inset-0 rounded-[8px] bg-surface shadow-[0_2px_0_var(--border-strong)]"
                       transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                     />
                   )}

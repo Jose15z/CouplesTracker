@@ -84,7 +84,7 @@
     }
   },
   "landing": {
-    "intro": "Track your partner's cycle with their consent, understand what phase they're in, keep the dates that matter and get suggestions based on how you're both doing.",
+    "intro": "An entry for your partner, one question a day for both of you and a calendar that understands their cycle. With their consent and nothing made up.",
     "cta": "Create account",
     "login": "I already have an account",
     "consent": "Another person's data is stored only with their consent, and predictions are estimates: never a contraceptive method.",
@@ -101,11 +101,21 @@
         "title": "Check-ins from both",
         "body": "Each person logs how they feel. Nobody invents anybody's emotions."
       },
-      "ranking": {
-        "title": "A ranking for singles",
-        "body": "An optional, anonymous leaderboard for those keeping count."
+      "dex": {
+        "title": "Entries that fill up",
+        "body": "Every relationship has its number, profile and story. Flip through them like on a pocket device."
+      },
+      "question": {
+        "title": "Question of the day",
+        "body": "One question for both. Their answer shows up once you have replied too."
+      },
+      "seals": {
+        "title": "Seals and streaks",
+        "body": "Earn seals for days together, dates and check-ins, and see your year as a recap."
       }
-    }
+    },
+    "headline": "The dex of your relationship",
+    "device": "App demo"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -1016,7 +1026,9 @@
     "deleteAccount": "Delete my account",
     "deleteAccountHint": "Deletes your account and everything tied to it. This can't be undone.",
     "deleteAccountBody": "Your partners, cycles, check-ins, agenda, encounters and XP will be deleted. Accounts linked to you will be unlinked. Type your password to confirm.",
-    "deleteAccountConfirm": "Delete permanently"
+    "deleteAccountConfirm": "Delete permanently",
+    "sound": "Sounds",
+    "soundHint": "Device clicks and alerts. Only in this browser."
   },
   "privacy": {
     "backHome": "Home",
@@ -1046,6 +1058,10 @@
       "authorization": {
         "title": "Server-side authorization",
         "body": "Every request validates on the server that the data belongs to you or was shared with you. Hiding things in the interface is never the only barrier."
+      },
+      "question": {
+        "title": "Question of the day and cards",
+        "body": "Your answer is stored in your account. The other person only sees it if their account is linked and they have answered too. Share cards are drawn on your device and reach nobody until you send them."
       }
     }
   },
@@ -1114,6 +1130,9 @@
     "avatar": {
       "invalidImage": "The file is not a valid JPG or PNG image.",
       "tooLarge": "The image is over 2 MB."
+    },
+    "question": {
+      "revealed": "You have both answered; it can't be changed."
     }
   },
   "ui": {
@@ -1186,5 +1205,235 @@
       "age_other": "{{count}} years old",
       "manage": "Manage this record"
     }
+  },
+  "dex": {
+    "nav": "Dex",
+    "title": "Your dex",
+    "register": "Register entry",
+    "search": "Search by name or number",
+    "filter": "Filter by status",
+    "all": "All",
+    "noResults": "No entry matches.",
+    "complete": "Entry {{percent}}% complete",
+    "sections": "Entry sections",
+    "statsTitle": "Relationship profile",
+    "statsHint": "Average of your latest check-ins, 0 to 5. Consistency: days logged in the last 30.",
+    "statsEmpty": "Do your first check-in to draw the profile",
+    "entryTitle": "Entry details",
+    "entryComplete": "Entry complete. Nothing is missing.",
+    "notesEmpty": "You haven't noted how they seem yet. Observations are saved from the check-in.",
+    "pad": "Direction pad",
+    "prevSection": "Previous section",
+    "nextSection": "Next section",
+    "prevEntry": "Previous entry",
+    "nextEntry": "Next entry",
+    "openDex": "Open the dex",
+    "soundOn": "Turn sounds on",
+    "soundOff": "Turn sounds off",
+    "lensDone": "Today's check-in is done.",
+    "lensPending": "Today's check-in is missing.",
+    "streak_one": "Streak: {{count}} day",
+    "streak_other": "Streak: {{count}} days",
+    "registered_one": "{{count}} entry registered",
+    "registered_other": "{{count}} entries registered",
+    "completed_one": "{{count}} complete",
+    "completed_other": "{{count}} complete",
+    "stat": {
+      "energy": "Energy",
+      "calm": "Calm",
+      "affection": "Affection",
+      "satisfaction": "Satisfaction",
+      "constancy": "Consistency"
+    },
+    "tab": {
+      "info": "Entry",
+      "cycle": "Cycle",
+      "link": "Link",
+      "gifts": "Gifts",
+      "notes": "Observations"
+    },
+    "field": {
+      "avatar": "Emoji",
+      "nickname": "Nickname",
+      "birthDate": "Birthday",
+      "startDate": "Start date",
+      "notes": "Notes",
+      "linked": "Link account"
+    },
+    "share": {
+      "action": "Share",
+      "title": "Card to share",
+      "hint": "The image is created on your device.",
+      "anonymous": "Us",
+      "showName": "Show their name",
+      "showNameHint": "Ask them before you post it.",
+      "download": "Download image"
+    }
+  },
+  "question": {
+    "nav": "Question",
+    "title": "Question of the day",
+    "today": "Today's question",
+    "description": "One a day for both of you. Answers are revealed once you have both replied.",
+    "yourAnswer": "Your answer",
+    "placeholder": "Write the first thing that comes to mind",
+    "send": "Answer",
+    "edit": "Edit answer",
+    "theyAnswered": "{{name}} has answered. Reply to see what they said.",
+    "waiting": "Waiting for {{name}}. It will be revealed when they answer.",
+    "notLinked": "Only you can see your answer. {{name}} has no linked account yet.",
+    "invite": "Invite",
+    "history": "Earlier answers",
+    "noAnswer": "No answer",
+    "empty": "Register your partner to get the first question.",
+    "showAll_one": "See the answer",
+    "showAll_other": "See all {{count}} answers",
+    "items": {
+      "0": "What did I do this week that made you feel loved?",
+      "1": "What is your first memory of us?",
+      "2": "Which simple plan would you repeat tomorrow?",
+      "3": "Which song makes you think of me, and why?",
+      "4": "What would you like us to do more often?",
+      "5": "When did you realise you liked me?",
+      "6": "Which food describes us best?",
+      "7": "What were you afraid of when we started?",
+      "8": "What calms you down after a bad day?",
+      "9": "Where do you want to go with me?",
+      "10": "Which habit of mine makes you laugh?",
+      "11": "What have you learned about yourself with me?",
+      "12": "How do you like to be apologised to?",
+      "13": "What do you wish I asked you more?",
+      "14": "What has been our best date so far?",
+      "15": "Which small thing makes your day?",
+      "16": "Which dream of yours haven't you told me about?",
+      "17": "What do you admire about me but rarely say?",
+      "18": "What would our perfect Sunday look like?",
+      "19": "Which tradition should we invent?",
+      "20": "When do you feel closest to me?",
+      "21": "What is hard for you to ask me for?",
+      "22": "Which film or series is us?",
+      "23": "What should we celebrate this month?",
+      "24": "What new thing do you want us to try?",
+      "25": "When did I last make you really laugh?",
+      "26": "What do you need from me when you're stressed?",
+      "27": "What would you tell the first-month version of us?",
+      "28": "Which part of your routine would you like to share with me?",
+      "29": "What is your favourite photo of us?",
+      "30": "What makes you feel heard?",
+      "31": "Which trip would you repeat with me?",
+      "32": "What from your childhood would you like to show me?",
+      "33": "Which topic do we avoid that is worth talking about?",
+      "34": "What surprised you once you knew me better?",
+      "35": "Which three words describe us today?",
+      "36": "Which gift do you remember most fondly?",
+      "37": "What would you like us to do without phones?",
+      "38": "What is your goal this year, and how can I help?",
+      "39": "What about our relationship brings you peace?",
+      "40": "With a free day and no money, what would we do?",
+      "41": "Which smell or taste reminds you of me?",
+      "42": "What would you like to cook with me?",
+      "43": "Which hard moment made us stronger?",
+      "44": "How do you like to take time alone without worrying me?",
+      "45": "Which compliment would you like to hear more?",
+      "46": "Where do you picture us in five years?",
+      "47": "What about me would you brag about to friends?",
+      "48": "What would you like to thank me for today?",
+      "49": "Which game or challenge should we do together?",
+      "50": "What is your favourite way to receive affection?",
+      "51": "Which inside joke of ours can't you forget?",
+      "52": "What should I know before we argue?",
+      "53": "Which city would suit us to live in?",
+      "54": "Which habit should we build together?",
+      "55": "What did I last teach you without noticing?",
+      "56": "Which question have you always wanted to ask me?",
+      "57": "What makes you feel safe with me?",
+      "58": "What is the wildest plan you'd say yes to?",
+      "59": "What was the best part of your day today?"
+    }
+  },
+  "seal": {
+    "nav": "Seals",
+    "title": "Seal album",
+    "description": "{{done}} of {{total}} earned. They come from what you log and can't be bought.",
+    "viewAll": "See the album",
+    "go": "Make progress",
+    "dayDone": "logged",
+    "dayEmpty": "not logged",
+    "streakDays_one": "day in a row with a check-in",
+    "streakDays_other": "days in a row with a check-in",
+    "record_one": "Your record: {{count}} day",
+    "record_other": "Your record: {{count}} days",
+    "unlocked_one": "Seal earned",
+    "unlocked_other": "{{count}} seals earned",
+    "group": {
+      "checkins": "Check-ins",
+      "streak": "Streaks",
+      "together": "Together",
+      "question": "Question of the day",
+      "moments": "Moments"
+    },
+    "how": {
+      "checkInDays_one": "Do one check-in.",
+      "checkInDays_other": "Check in on {{count}} different days.",
+      "longestStreak_one": "Check in for a day.",
+      "longestStreak_other": "Check in {{count}} days in a row.",
+      "longestTogetherDays_one": "Reach one day together.",
+      "longestTogetherDays_other": "Reach {{count}} days together.",
+      "linkedPartners_one": "Link your partner's account.",
+      "linkedPartners_other": "Link {{count}} accounts.",
+      "answers_one": "Answer one question of the day.",
+      "answers_other": "Answer {{count}} questions of the day.",
+      "plans_one": "Schedule a date.",
+      "plans_other": "Schedule {{count}} dates.",
+      "milestones_one": "Save a milestone in your story.",
+      "milestones_other": "Save {{count}} milestones in your story.",
+      "encounters_one": "Log one encounter.",
+      "encounters_other": "Log {{count}} encounters."
+    },
+    "names": {
+      "checkInDays-1": "First entry",
+      "checkInDays-10": "Consistent",
+      "checkInDays-50": "Half a hundred",
+      "checkInDays-100": "A hundred days logged",
+      "longestStreak-3": "Three in a row",
+      "longestStreak-7": "Full week",
+      "longestStreak-30": "Month-long streak",
+      "longestStreak-100": "Streak of a hundred",
+      "longestTogetherDays-100": "A hundred days together",
+      "longestTogetherDays-365": "Once around the sun",
+      "longestTogetherDays-1000": "A thousand days",
+      "linkedPartners-1": "Live connection",
+      "answers-1": "First answer",
+      "answers-10": "Good talkers",
+      "answers-50": "No secrets",
+      "plans-1": "First date",
+      "plans-10": "Full calendar",
+      "milestones-1": "First milestone",
+      "milestones-5": "A story of your own",
+      "encounters-10": "Good chemistry"
+    }
+  },
+  "recap": {
+    "open": "Year recap",
+    "title": "Recap {{year}}",
+    "intro": "This is what you logged this year.",
+    "prev": "Previous",
+    "next": "Next",
+    "empty": "Nothing logged in {{year}} yet. Come back after your first check-in.",
+    "checkInDays_one": "day you noted how you were",
+    "checkInDays_other": "days you noted how you were",
+    "streak_one": "day in a row was your best streak",
+    "streak_other": "days in a row was your best streak",
+    "mood_one": "{{mood}} was your most common mood, {{count}} time",
+    "mood_other": "{{mood}} was your most common mood, {{count}} times",
+    "plans_one": "date you scheduled",
+    "plans_other": "dates you scheduled",
+    "encounters_one": "encounter logged",
+    "encounters_other": "encounters logged",
+    "milestones_one": "new milestone in your story",
+    "milestones_other": "new milestones in your story",
+    "answers_one": "question of the day answered",
+    "answers_other": "questions of the day answered",
+    "together": "Your longest relationship: {{name}}"
   }
 }

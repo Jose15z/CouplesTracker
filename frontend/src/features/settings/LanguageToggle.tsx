@@ -22,7 +22,7 @@ export function LanguageToggle() {
     <div
       role="group"
       aria-label={t('settings.language')}
-      className="inline-flex rounded-full border border-border bg-surface-2 p-0.5 text-[12.5px] font-semibold"
+      className="inline-flex rounded-[9px] border border-border bg-surface-2 p-0.5 text-[12.5px] font-semibold"
     >
       {(['es', 'en'] as const).map((lang) => (
         <button
@@ -30,7 +30,7 @@ export function LanguageToggle() {
           key={lang}
           onClick={() => change(lang)}
           aria-pressed={current === lang}
-          className={`h-8 min-w-10 rounded-full px-3 uppercase transition-colors ${
+          className={`h-8 min-w-10 rounded-[9px] px-3 uppercase transition-colors ${
             current === lang ? 'bg-surface text-ink shadow-card' : 'text-ink-3 hover:text-ink'
           }`}
         >

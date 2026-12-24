@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-              className="flex max-w-md items-center gap-2.5 rounded-full border border-border bg-surface px-4 py-2.5 text-[13.5px] font-medium text-ink shadow-overlay"
+              className="flex max-w-md items-center gap-2.5 rounded-[9px] border border-border bg-surface px-4 py-2.5 text-[13.5px] font-medium text-ink shadow-overlay"
             >
               {toast.kind === 'success' ? (
                 <CheckCircle2 size={17} className="shrink-0 text-success" aria-hidden="true" />

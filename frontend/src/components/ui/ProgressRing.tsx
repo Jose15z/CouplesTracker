@@ -40,7 +40,7 @@ export function ProgressRing({
           fill="none"
           stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: clamped }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}

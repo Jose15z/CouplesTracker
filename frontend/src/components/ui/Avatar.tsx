@@ -21,8 +21,8 @@ export function Avatar({ emoji, name, size = 'md', imageUrl, ring = false }: Ava
   return (
     <div
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent-soft to-lavender-soft ${
-        ring ? 'ring-4 ring-surface shadow-raised' : 'ring-1 ring-inset ring-border'
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[28%] bg-accent-soft ${
+        ring ? 'ring-2 ring-border-strong ring-offset-4 ring-offset-surface' : 'ring-1 ring-inset ring-border-strong'
       } ${sizes[size]}`}
     >
       {imageUrl ? (
@@ -30,7 +30,7 @@ export function Avatar({ emoji, name, size = 'md', imageUrl, ring = false }: Ava
       ) : emoji ? (
         <span>{emoji}</span>
       ) : (
-        <span className="font-display font-medium text-accent">{name.charAt(0).toUpperCase()}</span>
+        <span className="font-display font-semibold text-accent">{name.charAt(0).toUpperCase()}</span>
       )}
     </div>
   )

@@ -27,20 +27,20 @@ function XpCard({ xp }: { xp: XpSummary }) {
     <section className="hero-surface p-6 md:p-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-center">
         <ProgressRing value={progress} size={132} stroke={10} color="var(--peach)" track="color-mix(in srgb, var(--surface) 70%, transparent)" label={t('xp.progress', { current: xp.xpIntoLevel, needed: xp.xpForNextLevel, next: xp.level + 1 })}>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-hero-ink/60">{t('dashboard.kpi.level')}</span>
-          <span className="font-display text-[44px] font-medium leading-none">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-3">{t('dashboard.kpi.level')}</span>
+          <span className="font-display text-[44px] font-semibold leading-none">
             <AnimatedNumber value={xp.level} />
           </span>
         </ProgressRing>
         <div className="min-w-0 flex-1">
-          <p className="eyebrow !text-hero-ink/60">{t('xp.sectionTitle')}</p>
-          <p className="mt-1.5 font-display text-[30px] font-medium leading-tight">{t(xp.titleKey)}</p>
-          <p className="mt-1 text-[14px] text-hero-ink/75">
+          <p className="eyebrow !text-ink-3">{t('xp.sectionTitle')}</p>
+          <p className="mt-1.5 font-display text-[30px] font-semibold leading-tight">{t(xp.titleKey)}</p>
+          <p className="mt-1 text-[14px] text-ink-2">
             <AnimatedNumber value={xp.totalXp} className="font-semibold text-hero-ink" /> XP ·{' '}
             {t('xp.encounters', { count: xp.encountersCount })}
           </p>
           {xp.encountersCount > 0 && (
-            <p className="mt-1 text-[12.5px] text-hero-ink/60">
+            <p className="mt-1 text-[12.5px] text-ink-3">
               {t('xp.progress', { current: xp.xpIntoLevel, needed: xp.xpForNextLevel, next: xp.level + 1 })}
             </p>
           )}
@@ -69,10 +69,10 @@ function XpCard({ xp }: { xp: XpSummary }) {
         </div>
       </div>
 
-      {xp.encountersCount === 0 && <p className="mt-5 text-[14px] text-hero-ink/75">{t('xp.empty')}</p>}
+      {xp.encountersCount === 0 && <p className="mt-5 text-[14px] text-ink-2">{t('xp.empty')}</p>}
 
       {xp.breakdown.length > 0 && (
-        <div className="mt-7 rounded-[18px] bg-surface/70 p-4 backdrop-blur md:p-5">
+        <div className="mt-7 rounded-[10px] bg-surface/70 p-4 backdrop-blur md:p-5">
           <h3 className="eyebrow">{t('xp.breakdown')}</h3>
           <ul className="mt-3 space-y-3">
             {xp.breakdown.map((row, i) => (
@@ -99,11 +99,11 @@ function XpCard({ xp }: { xp: XpSummary }) {
       )}
 
       <details className="mt-5 text-ink">
-        <summary className="flex h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-hero-ink/75 hover:text-hero-ink">
+        <summary className="flex h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-ink-2 hover:text-hero-ink">
           <Info size={14} aria-hidden="true" />
           {t('xp.how.title')}
         </summary>
-        <ul className="mt-1 list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed text-hero-ink/70">
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-[12.5px] leading-relaxed text-ink-2">
           <li>{t('xp.how.base')}</li>
           <li>{t('xp.how.age')}</li>
           <li>{t('xp.how.weight')}</li>
@@ -112,7 +112,7 @@ function XpCard({ xp }: { xp: XpSummary }) {
           <li>{t('xp.how.note')}</li>
         </ul>
       </details>
-      <p className="mt-3 text-[11.5px] text-hero-ink/60">{t('xp.private')}</p>
+      <p className="mt-3 text-[11.5px] text-ink-3">{t('xp.private')}</p>
     </section>
   )
 }
@@ -126,7 +126,7 @@ function StatTile({ label, value, index }: { label: string; value: number; index
       className="card p-4 md:p-5"
     >
       <p className="text-[12.5px] text-ink-3">{label}</p>
-      <p className="mt-2 font-display text-[34px] font-medium leading-none text-ink">
+      <p className="mt-2 font-display text-[34px] font-semibold leading-none text-ink">
         <AnimatedNumber value={value} />
       </p>
     </motion.div>

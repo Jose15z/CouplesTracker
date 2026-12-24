@@ -20,7 +20,7 @@ function DateBadge({ iso }: { iso: string }) {
       <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">
         {d.toLocaleDateString(lang, { month: 'short' }).replace('.', '')}
       </span>
-      <span className="mt-0.5 font-display text-[19px] font-medium text-ink">{d.getDate()}</span>
+      <span className="mt-0.5 font-display text-[19px] font-semibold text-ink">{d.getDate()}</span>
     </span>
   )
 }

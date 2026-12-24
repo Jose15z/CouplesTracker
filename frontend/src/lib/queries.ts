@@ -25,6 +25,9 @@ import type {
   Stats,
   Trends,
   User,
+  DailyQuestion,
+  Progress,
+  Recap,
   Wish,
   XpSummary,
 } from './types'
@@ -193,6 +196,52 @@ export function useStripeRedirect(path: '/api/billing/checkout' | '/api/billing/
   })
 }
 
+// ---- Question of the day, streaks, seals and recap ----
+
+export function useDailyQuestion(partnerId: string | undefined) {
+  return useQuery({
+    queryKey: ['daily-question', partnerId],
+    queryFn: () => api<DailyQuestion>(`/api/partners/${partnerId}/daily-question`),
+    enabled: !!partnerId,
+    // The other person may answer while this is open.
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useQuestionHistory(partnerId: string | undefined) {
+  return useQuery({
+    queryKey: ['daily-question', partnerId, 'history'],
+    queryFn: () => api<DailyQuestion[]>(`/api/partners/${partnerId}/daily-question/history`),
+    enabled: !!partnerId,
+  })
+}
+
+export function useAnswerQuestion(partnerId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (answer: string) =>
+      api<DailyQuestion>(`/api/partners/${partnerId}/daily-question`, { method: 'POST', body: { answer } }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['daily-question', partnerId] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
+    },
+  })
+}
+
+export function useProgress() {
+  return useQuery({
+    queryKey: ['progress'],
+    queryFn: () => api<Progress>('/api/progress/me'),
+  })
+}
+
+export function useRecap(year: number) {
+  return useQuery({
+    queryKey: ['recap', year],
+    queryFn: () => api<Recap>(`/api/progress/recap?year=${year}`),
+  })
+}
+
 // ---- Gift ideas ----
 
 export function useWishlist(partnerId: string | undefined) {
@@ -281,6 +330,8 @@ export function useAcceptInvite() {
       api<LinkedRelationship>(`/api/invites/${token}/accept`, { method: 'POST' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['links'] })
+      queryClient.invalidateQueries({ queryKey: ['daily-question'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
@@ -297,6 +348,8 @@ export function useSetGrant(partnerId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['grants', partnerId] })
       queryClient.invalidateQueries({ queryKey: ['links'] })
+      queryClient.invalidateQueries({ queryKey: ['daily-question'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
       queryClient.invalidateQueries({ queryKey: ['check-ins', partnerId] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
@@ -311,6 +364,8 @@ export function useUnlink() {
     onSuccess: (_, partnerId) => {
       invalidate(partnerId)
       queryClient.invalidateQueries({ queryKey: ['links'] })
+      queryClient.invalidateQueries({ queryKey: ['daily-question'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
       queryClient.invalidateQueries({ queryKey: ['grants', partnerId] })
     },
   })
@@ -325,6 +380,8 @@ export function useInvalidatePartnerData() {
     queryClient.invalidateQueries({ queryKey: ['stats'] })
     // Partner attributes (age, weight, relationship type) feed the XP engine.
     queryClient.invalidateQueries({ queryKey: ['xp'] })
+    queryClient.invalidateQueries({ queryKey: ['progress'] })
+    queryClient.invalidateQueries({ queryKey: ['recap'] })
     if (partnerId) {
       queryClient.invalidateQueries({ queryKey: ['cycle', partnerId] })
       queryClient.invalidateQueries({ queryKey: ['periods', partnerId] })
@@ -477,7 +534,11 @@ export function useCreateDatePlan() {
       date: string
       startTime?: string
     }) => api<DatePlan>('/api/date-plans', { method: 'POST', body: payload }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['date-plans'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['date-plans'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
+      queryClient.invalidateQueries({ queryKey: ['recap'] })
+    },
   })
 }
 
@@ -485,7 +546,11 @@ export function useDeleteDatePlan() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (planId: string) => api<void>(`/api/date-plans/${planId}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['date-plans'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['date-plans'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
+      queryClient.invalidateQueries({ queryKey: ['recap'] })
+    },
   })
 }
 
@@ -497,6 +562,8 @@ export function useLogEncounter() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['encounters'] })
       queryClient.invalidateQueries({ queryKey: ['xp'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
+      queryClient.invalidateQueries({ queryKey: ['recap'] })
     },
   })
 }
@@ -509,6 +576,8 @@ export function useDeleteEncounter() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['encounters'] })
       queryClient.invalidateQueries({ queryKey: ['xp'] })
+      queryClient.invalidateQueries({ queryKey: ['progress'] })
+      queryClient.invalidateQueries({ queryKey: ['recap'] })
     },
   })
 }

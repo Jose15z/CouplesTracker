@@ -15,9 +15,9 @@ interface WidgetProps {
 /** Dashboard tile: titled card with an optional corner link. */
 export function Widget({ title, icon, link, action, className = '', children }: WidgetProps) {
   return (
-    <section className={`card flex flex-col p-5 ${className}`}>
-      <header className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+    <section className={`card flex flex-col overflow-hidden ${className}`}>
+      <header className="flex min-h-11 items-center justify-between gap-3 border-b border-border bg-surface-2/60 px-4">
+        <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
           {icon && <span className="text-ink-3">{icon}</span>}
           {title}
         </h2>
@@ -25,14 +25,14 @@ export function Widget({ title, icon, link, action, className = '', children }: 
         {link && (
           <Link
             to={link.to}
-            className="-mr-2 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+            className="-mr-2 inline-flex h-8 items-center gap-1 rounded-[9px] px-2.5 text-[12.5px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
           >
             {link.label}
             <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
         )}
       </header>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 p-4 md:p-5">{children}</div>
     </section>
   )
 }

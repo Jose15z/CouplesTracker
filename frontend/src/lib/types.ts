@@ -401,6 +401,43 @@ export interface XpSummary {
   breakdown: XpPartnerBreakdown[]
 }
 
+/** Question of the day; partnerAnswer stays null until I have answered too. */
+export interface DailyQuestion {
+  date: string
+  questionIndex: number
+  linked: boolean
+  myAnswer: string | null
+  partnerAnswered: boolean
+  partnerAnswer: string | null
+}
+
+export interface Progress {
+  currentStreak: number
+  longestStreak: number
+  checkInDays: number
+  checkedInToday: boolean
+  /** Days with a check-in within the last 7. */
+  recentDays: string[]
+  answers: number
+  plans: number
+  milestones: number
+  encounters: number
+  linkedPartners: number
+  longestTogetherDays: number
+}
+
+export interface Recap {
+  year: number
+  checkInDays: number
+  longestStreak: number
+  topMood: Mood | null
+  topMoodCount: number
+  plans: number
+  encounters: number
+  milestones: number
+  answers: number
+}
+
 /** RFC 7807 problem detail extended with our business-rule code. */
 export interface ApiProblem {
   status: number

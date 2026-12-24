@@ -91,7 +91,7 @@ function SheetBody({ onClose, title, description, children }: Omit<SheetProps, '
           <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border-strong md:hidden" />
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <h2 className="font-display text-[20px] font-medium leading-tight tracking-tight text-ink">
+              <h2 className="font-display text-[20px] font-semibold leading-tight tracking-tight text-ink">
                 {title}
               </h2>
               {description && <p className="mt-1 text-[13px] text-ink-3">{description}</p>}
@@ -100,7 +100,7 @@ function SheetBody({ onClose, title, description, children }: Omit<SheetProps, '
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+              className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
             >
               <X size={18} />
             </button>

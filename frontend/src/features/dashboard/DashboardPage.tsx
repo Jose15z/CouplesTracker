@@ -25,6 +25,7 @@ import {
   TodayWidget,
   UpcomingWidget,
 } from './widgets'
+import { QuestionCard } from '../question/QuestionCard'
 import { useQuickActions } from './dashboardData'
 import type { DashboardPartner } from '../../lib/types'
 
@@ -91,9 +92,9 @@ function QuickActionsCarousel({ partner }: { partner: DashboardPartner }) {
         <li key={to} className="shrink-0">
           <Link
             to={to}
-            className="flex h-11 items-center gap-2 rounded-full border border-border bg-surface pl-1.5 pr-4 text-[13.5px] font-medium text-ink shadow-card active:scale-[0.97]"
+            className="flex h-11 items-center gap-2 rounded-[9px] border border-border bg-surface pl-1.5 pr-4 text-[13.5px] font-medium text-ink shadow-card active:scale-[0.97]"
           >
-            <span className={`flex h-8 w-8 items-center justify-center rounded-full ${tone}`}>
+            <span className={`flex h-8 w-8 items-center justify-center rounded-[9px] ${tone}`}>
               <Icon size={15} aria-hidden="true" />
             </span>
             {label}
@@ -123,6 +124,9 @@ function DesktopDashboard({ partner, events }: { partner: DashboardPartner; even
       <div className={panelVisible ? 'xl:col-span-3' : 'xl:col-span-2'}>
         <CycleWidget partner={partner} />
       </div>
+      <div className="col-span-2 xl:col-span-6">
+        <QuestionCard key={partner.partnerId} partnerId={partner.partnerId} name={partner.nickname ?? partner.name} />
+      </div>
       <div className="col-span-2 xl:col-span-4">
         <StatsWidget />
       </div>
@@ -144,6 +148,7 @@ function MobileDashboard({ partner, events }: { partner: DashboardPartner; event
     <div className="space-y-6">
       <RelationshipHero partner={partner} />
       <QuickActionsCarousel partner={partner} />
+      <QuestionCard key={partner.partnerId} partnerId={partner.partnerId} name={partner.nickname ?? partner.name} />
       <UpcomingCarousel events={events} />
       <div className="grid gap-4 md:grid-cols-2">
         <TodayWidget partner={partner} />
@@ -181,7 +186,7 @@ export function DashboardPage() {
     <div className="space-y-6 md:space-y-8">
       <header>
         <p className="eyebrow">{formatFullDay(new Date())}</p>
-        <h1 className="mt-1.5 font-display text-[30px] font-medium leading-[1.08] tracking-[-0.02em] text-ink md:text-[40px]">
+        <h1 className="mt-1.5 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.01em] text-ink md:text-[40px]">
           {t(greetingKey(), { name: data.user.displayName.split(' ')[0] })}
         </h1>
       </header>

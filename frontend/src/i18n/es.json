@@ -84,7 +84,7 @@
     }
   },
   "landing": {
-    "intro": "Registra el ciclo de tu pareja con su consentimiento, entiende en qué fase está, guarda las fechas que importan y recibe sugerencias según cómo están los dos.",
+    "intro": "Una ficha para tu pareja, una pregunta al día para los dos y un calendario que entiende su ciclo. Con su consentimiento y sin inventar nada.",
     "cta": "Crear cuenta",
     "login": "Ya tengo cuenta",
     "consent": "Los datos de otra persona se registran solo con su consentimiento, y las predicciones son estimaciones: no sirven como método anticonceptivo.",
@@ -101,11 +101,21 @@
         "title": "Check-ins de los dos",
         "body": "Cada uno registra cómo se siente. Nadie inventa emociones de nadie."
       },
-      "ranking": {
-        "title": "Ranking para solteros",
-        "body": "Un leaderboard opcional y anónimo para quienes van contando conquistas."
+      "dex": {
+        "title": "Fichas que se completan",
+        "body": "Cada relación tiene su número, su perfil y su historia. Pasa de una a otra como en un dispositivo de bolsillo."
+      },
+      "question": {
+        "title": "Pregunta del día",
+        "body": "Una pregunta para los dos. La respuesta del otro aparece cuando tú también contestas."
+      },
+      "seals": {
+        "title": "Sellos y rachas",
+        "body": "Consigue sellos por días juntos, citas y check-ins, y mira tu año en un resumen."
       }
-    }
+    },
+    "headline": "La dex de tu relación",
+    "device": "Demostración de la app"
   },
   "auth": {
     "loginTitle": "Entrar",
@@ -1016,7 +1026,9 @@
     "deleteAccount": "Eliminar mi cuenta",
     "deleteAccountHint": "Borra tu cuenta y todo lo asociado. No se puede deshacer.",
     "deleteAccountBody": "Se eliminarán tus parejas, ciclos, check-ins, agenda, encuentros y XP. Las cuentas vinculadas a ti dejarán de estarlo. Escribe tu contraseña para confirmar.",
-    "deleteAccountConfirm": "Eliminar definitivamente"
+    "deleteAccountConfirm": "Eliminar definitivamente",
+    "sound": "Sonidos",
+    "soundHint": "Clics y avisos del dispositivo. Solo en este navegador."
   },
   "privacy": {
     "backHome": "Inicio",
@@ -1046,6 +1058,10 @@
       "authorization": {
         "title": "Autorización en el servidor",
         "body": "Cada petición valida en el servidor que el dato te pertenece o te fue compartido. Ocultar cosas en la interfaz nunca es la única barrera."
+      },
+      "question": {
+        "title": "Pregunta del día y tarjetas",
+        "body": "Tu respuesta se guarda en tu cuenta. La otra persona solo la ve si su cuenta está vinculada y ella también respondió. Las tarjetas para compartir se dibujan en tu dispositivo y nadie las recibe hasta que tú las envías."
       }
     }
   },
@@ -1114,6 +1130,9 @@
     "avatar": {
       "invalidImage": "El archivo no es una imagen JPG o PNG válida.",
       "tooLarge": "La imagen supera los 2 MB."
+    },
+    "question": {
+      "revealed": "Los dos ya respondieron; la respuesta no se puede cambiar."
     }
   },
   "ui": {
@@ -1186,5 +1205,235 @@
       "age_other": "{{count}} años",
       "manage": "Gestiona este registro"
     }
+  },
+  "dex": {
+    "nav": "Dex",
+    "title": "Tu dex",
+    "register": "Registrar ficha",
+    "search": "Buscar por nombre o número",
+    "filter": "Filtrar por estado",
+    "all": "Todas",
+    "noResults": "Ninguna ficha coincide.",
+    "complete": "Ficha al {{percent}} %",
+    "sections": "Secciones de la ficha",
+    "statsTitle": "Perfil de la relación",
+    "statsHint": "Media de tus últimos check-ins, de 0 a 5. Constancia: días registrados en los últimos 30.",
+    "statsEmpty": "Haz el primer check-in para dibujar el perfil",
+    "entryTitle": "Datos de la ficha",
+    "entryComplete": "Ficha completa. No falta ningún dato.",
+    "notesEmpty": "Aún no has anotado cómo la ves. Las observaciones se guardan desde el check-in.",
+    "pad": "Cruceta",
+    "prevSection": "Sección anterior",
+    "nextSection": "Sección siguiente",
+    "prevEntry": "Ficha anterior",
+    "nextEntry": "Ficha siguiente",
+    "openDex": "Abrir la dex",
+    "soundOn": "Activar sonidos",
+    "soundOff": "Desactivar sonidos",
+    "lensDone": "Check-in de hoy hecho.",
+    "lensPending": "Falta el check-in de hoy.",
+    "streak_one": "Racha: {{count}} día",
+    "streak_other": "Racha: {{count}} días",
+    "registered_one": "{{count}} ficha registrada",
+    "registered_other": "{{count}} fichas registradas",
+    "completed_one": "{{count}} completa",
+    "completed_other": "{{count}} completas",
+    "stat": {
+      "energy": "Energía",
+      "calm": "Calma",
+      "affection": "Cariño",
+      "satisfaction": "Satisfacción",
+      "constancy": "Constancia"
+    },
+    "tab": {
+      "info": "Ficha",
+      "cycle": "Ciclo",
+      "link": "Vínculo",
+      "gifts": "Regalos",
+      "notes": "Observaciones"
+    },
+    "field": {
+      "avatar": "Emoji",
+      "nickname": "Apodo",
+      "birthDate": "Cumpleaños",
+      "startDate": "Fecha de inicio",
+      "notes": "Notas",
+      "linked": "Vincular cuenta"
+    },
+    "share": {
+      "action": "Compartir",
+      "title": "Tarjeta para compartir",
+      "hint": "La imagen se crea en tu dispositivo.",
+      "anonymous": "Nosotros",
+      "showName": "Mostrar su nombre",
+      "showNameHint": "Pídele permiso antes de publicarlo.",
+      "download": "Descargar imagen"
+    }
+  },
+  "question": {
+    "nav": "Pregunta",
+    "title": "Pregunta del día",
+    "today": "Pregunta de hoy",
+    "description": "Una al día para los dos. Las respuestas se revelan cuando ambos contestan.",
+    "yourAnswer": "Tu respuesta",
+    "placeholder": "Escribe lo primero que se te venga a la cabeza",
+    "send": "Responder",
+    "edit": "Editar respuesta",
+    "theyAnswered": "{{name}} ya respondió. Contesta para ver qué dijo.",
+    "waiting": "Falta la respuesta de {{name}}. Se revelará cuando conteste.",
+    "notLinked": "Solo tú ves tu respuesta. {{name}} aún no tiene su cuenta vinculada.",
+    "invite": "Invitar",
+    "history": "Respuestas anteriores",
+    "noAnswer": "No respondió",
+    "empty": "Registra a tu pareja para recibir la primera pregunta.",
+    "showAll_one": "Ver la respuesta",
+    "showAll_other": "Ver las {{count}} respuestas",
+    "items": {
+      "0": "¿Qué detalle mío de esta semana te hizo sentir querido o querida?",
+      "1": "¿Cuál es el primer recuerdo que tienes de nosotros?",
+      "2": "¿Qué plan sencillo repetirías mañana mismo?",
+      "3": "¿Qué canción te hace pensar en mí y por qué?",
+      "4": "¿Qué te gustaría que hiciéramos más seguido?",
+      "5": "¿Cuál fue el momento en que supiste que yo te gustaba?",
+      "6": "¿Qué comida nos describe mejor?",
+      "7": "¿Qué miedo tenías al empezar esta relación?",
+      "8": "¿Qué te calma cuando has tenido un mal día?",
+      "9": "¿Qué lugar quieres conocer conmigo?",
+      "10": "¿Qué costumbre mía te da risa?",
+      "11": "¿Qué aprendiste de ti estando conmigo?",
+      "12": "¿Cómo te gusta que te pidan perdón?",
+      "13": "¿Qué te gustaría que te preguntara más?",
+      "14": "¿Cuál ha sido nuestra mejor cita hasta ahora?",
+      "15": "¿Qué cosa pequeña te alegra el día?",
+      "16": "¿Qué sueño tuyo todavía no me has contado?",
+      "17": "¿Qué admiras de mí que casi nunca dices?",
+      "18": "¿Cómo sería nuestro domingo perfecto?",
+      "19": "¿Qué tradición quieres que inventemos?",
+      "20": "¿En qué momento te sientes más cerca de mí?",
+      "21": "¿Qué te cuesta pedirme?",
+      "22": "¿Qué película o serie nos representa?",
+      "23": "¿Qué te gustaría que celebráramos este mes?",
+      "24": "¿Qué cosa nueva quieres que probemos?",
+      "25": "¿Cuándo fue la última vez que te hice reír de verdad?",
+      "26": "¿Qué necesitas de mí cuando estás estresado o estresada?",
+      "27": "¿Qué consejo le darías a nuestro yo del primer mes?",
+      "28": "¿Qué parte de tu rutina te gustaría compartir conmigo?",
+      "29": "¿Cuál es tu foto favorita de nosotros?",
+      "30": "¿Qué te hace sentir escuchado o escuchada?",
+      "31": "¿Qué viaje repetirías conmigo?",
+      "32": "¿Qué cosa de tu infancia te gustaría enseñarme?",
+      "33": "¿Qué tema evitamos y vale la pena hablar?",
+      "34": "¿Qué te sorprendió de mí al conocerme mejor?",
+      "35": "¿Con qué tres palabras nos describirías hoy?",
+      "36": "¿Qué regalo recuerdas con más cariño?",
+      "37": "¿Qué te gustaría que hiciéramos sin celulares?",
+      "38": "¿Qué meta quieres cumplir este año y cómo te ayudo?",
+      "39": "¿Qué te da paz de nuestra relación?",
+      "40": "Si tuviéramos un día libre y nada de dinero, ¿qué haríamos?",
+      "41": "¿Qué olor o sabor te recuerda a mí?",
+      "42": "¿Qué te gustaría cocinar conmigo?",
+      "43": "¿Qué momento difícil nos hizo más fuertes?",
+      "44": "¿Cómo prefieres pasar tiempo a solas sin que me preocupe?",
+      "45": "¿Qué cumplido te gustaría recibir más?",
+      "46": "¿Qué te imaginas de nosotros en cinco años?",
+      "47": "¿Qué cosa mía presumirías con tus amigos?",
+      "48": "¿Qué te gustaría agradecerme hoy?",
+      "49": "¿Qué juego o reto quieres que hagamos juntos?",
+      "50": "¿Cuál es tu forma favorita de recibir cariño?",
+      "51": "¿Qué chiste interno nuestro no se te olvida?",
+      "52": "¿Qué te gustaría que supiera antes de una discusión?",
+      "53": "¿Qué ciudad nos quedaría bien para vivir?",
+      "54": "¿Qué hábito quieres que construyamos juntos?",
+      "55": "¿Qué fue lo último que te enseñé sin darme cuenta?",
+      "56": "¿Qué pregunta siempre has querido hacerme?",
+      "57": "¿Qué te hace sentir seguro o segura conmigo?",
+      "58": "¿Cuál es el plan más loco que me aceptarías?",
+      "59": "¿Qué fue lo mejor de tu día hoy?"
+    }
+  },
+  "seal": {
+    "nav": "Sellos",
+    "title": "Álbum de sellos",
+    "description": "{{done}} de {{total}} conseguidos. Se ganan con lo que registras, no se compran.",
+    "viewAll": "Ver el álbum",
+    "go": "Avanzar",
+    "dayDone": "registrado",
+    "dayEmpty": "sin registro",
+    "streakDays_one": "día seguido con check-in",
+    "streakDays_other": "días seguidos con check-in",
+    "record_one": "Tu récord: {{count}} día",
+    "record_other": "Tu récord: {{count}} días",
+    "unlocked_one": "Sello conseguido",
+    "unlocked_other": "{{count}} sellos conseguidos",
+    "group": {
+      "checkins": "Check-ins",
+      "streak": "Rachas",
+      "together": "Juntos",
+      "question": "Pregunta del día",
+      "moments": "Momentos"
+    },
+    "how": {
+      "checkInDays_one": "Haz un check-in.",
+      "checkInDays_other": "Haz check-in {{count}} días distintos.",
+      "longestStreak_one": "Haz check-in un día.",
+      "longestStreak_other": "Haz check-in {{count}} días seguidos.",
+      "longestTogetherDays_one": "Cumplan un día juntos.",
+      "longestTogetherDays_other": "Cumplan {{count}} días juntos.",
+      "linkedPartners_one": "Vincula la cuenta de tu pareja.",
+      "linkedPartners_other": "Vincula {{count}} cuentas.",
+      "answers_one": "Responde una pregunta del día.",
+      "answers_other": "Responde {{count}} preguntas del día.",
+      "plans_one": "Agenda una cita.",
+      "plans_other": "Agenda {{count}} citas.",
+      "milestones_one": "Guarda un hito en la historia.",
+      "milestones_other": "Guarda {{count}} hitos en la historia.",
+      "encounters_one": "Registra un encuentro.",
+      "encounters_other": "Registra {{count}} encuentros."
+    },
+    "names": {
+      "checkInDays-1": "Primer registro",
+      "checkInDays-10": "Con constancia",
+      "checkInDays-50": "Medio centenar",
+      "checkInDays-100": "Cien días anotados",
+      "longestStreak-3": "Tres seguidos",
+      "longestStreak-7": "Semana completa",
+      "longestStreak-30": "Mes en racha",
+      "longestStreak-100": "Racha de cien",
+      "longestTogetherDays-100": "Cien días juntos",
+      "longestTogetherDays-365": "Una vuelta al sol",
+      "longestTogetherDays-1000": "Mil días",
+      "linkedPartners-1": "Conexión activa",
+      "answers-1": "Primera respuesta",
+      "answers-10": "Conversadores",
+      "answers-50": "Sin secretos",
+      "plans-1": "Primera cita",
+      "plans-10": "Agenda llena",
+      "milestones-1": "Primer hito",
+      "milestones-5": "Historia propia",
+      "encounters-10": "Buena química"
+    }
+  },
+  "recap": {
+    "open": "Resumen del año",
+    "title": "Resumen {{year}}",
+    "intro": "Esto fue lo que registraste este año.",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "empty": "Aún no hay registros en {{year}}. Vuelve cuando hayas hecho tu primer check-in.",
+    "checkInDays_one": "día en el que anotaste cómo estabas",
+    "checkInDays_other": "días en los que anotaste cómo estabas",
+    "streak_one": "día seguido fue tu mejor racha",
+    "streak_other": "días seguidos fue tu mejor racha",
+    "mood_one": "{{mood}} fue tu ánimo más repetido, {{count}} vez",
+    "mood_other": "{{mood}} fue tu ánimo más repetido, {{count}} veces",
+    "plans_one": "cita que agendaste",
+    "plans_other": "citas que agendaste",
+    "encounters_one": "encuentro registrado",
+    "encounters_other": "encuentros registrados",
+    "milestones_one": "hito nuevo en tu historia",
+    "milestones_other": "hitos nuevos en tu historia",
+    "answers_one": "pregunta del día respondida",
+    "answers_other": "preguntas del día respondidas",
+    "together": "Tu relación más larga: {{name}}"
   }
 }

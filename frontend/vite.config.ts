@@ -23,8 +23,8 @@ export default defineConfig({
         start_url: '/dashboard',
         scope: '/',
         display: 'standalone',
-        background_color: '#fbf7f3',
-        theme_color: '#9c3b5c',
+        background_color: '#e9eee8',
+        theme_color: '#b01c48',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },

@@ -23,7 +23,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${full ? 'flex w-full' : 'inline-flex'} rounded-full border border-border bg-surface-2 p-1`}
+      className={`${full ? 'flex w-full' : 'inline-flex'} rounded-[11px] border border-border-strong bg-surface-2 p-1`}
     >
       {options.map((option) => {
         const active = option.value === value
@@ -34,14 +34,14 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(option.value)}
-            className={`relative min-h-9 rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 ${
+            className={`relative min-h-9 rounded-[8px] px-3.5 text-[13px] font-medium transition-colors duration-200 ${
               full ? 'flex-1' : ''
             } ${active ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}
           >
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 rounded-full bg-surface shadow-card"
+                className="absolute inset-0 rounded-[8px] bg-surface shadow-[0_2px_0_var(--border-strong)]"
                 transition={{ type: 'spring', stiffness: 500, damping: 40 }}
               />
             )}

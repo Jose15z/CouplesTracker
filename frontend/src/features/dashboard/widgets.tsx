@@ -81,12 +81,12 @@ export function RelationshipHero({ partner }: { partner: DashboardPartner }) {
   const roundDays = duration !== null && duration.totalDays > 0 && duration.totalDays % 100 === 0
 
   return (
-    <section className="hero-surface relative overflow-hidden p-6 md:p-8">
+    <section className="hero-surface brackets h-full overflow-hidden p-7 md:p-9">
       {(anniversarySoon || roundDays) && <FloatingHearts />}
       <div className="flex items-center gap-3">
         <Avatar emoji={partner.avatarEmoji} name={partner.name} size="lg" ring />
         <div className="min-w-0">
-          <p className="truncate font-display text-[22px] font-medium leading-tight">{name}</p>
+          <p className="truncate font-display text-[22px] font-semibold leading-tight">{name}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Tag tone="accent">{t(`relationshipType.${partner.relationshipType}`)}</Tag>
             {partner.relationshipStatus !== 'ACTIVE' && (
@@ -98,11 +98,11 @@ export function RelationshipHero({ partner }: { partner: DashboardPartner }) {
 
       {duration && partner.togetherSince ? (
         <div className="mt-7 md:mt-9">
-          <p className="eyebrow !text-hero-ink/60">{t('ui.hero.together')}</p>
-          <p className="mt-2 font-display text-[40px] font-medium leading-[1.02] tracking-[-0.025em] md:text-[56px]">
+          <p className="eyebrow !text-ink-3">{t('ui.hero.together')}</p>
+          <p className="mt-2 font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.01em] md:text-[56px]">
             {formatDuration(duration)}
           </p>
-          <p className="mt-3 text-[14px] text-hero-ink/75">
+          <p className="mt-3 text-[14px] text-ink-2">
             <AnimatedNumber value={duration.totalDays} className="font-semibold text-hero-ink" />{' '}
             {t('ui.hero.days', { count: duration.totalDays })}
             {' · '}
@@ -111,7 +111,7 @@ export function RelationshipHero({ partner }: { partner: DashboardPartner }) {
         </div>
       ) : (
         <div className="mt-7">
-          <p className="font-display text-[26px] font-medium leading-tight md:text-[32px]">
+          <p className="font-display text-[26px] font-semibold leading-tight md:text-[32px]">
             {t('ui.hero.noDateTitle')}
           </p>
           <Link
@@ -129,7 +129,7 @@ export function RelationshipHero({ partner }: { partner: DashboardPartner }) {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface/70 px-3.5 py-1.5 text-[13px] font-medium text-ink shadow-card backdrop-blur"
+          className="mt-5 inline-flex items-center gap-2 rounded-[9px] bg-accent-soft px-3.5 py-1.5 text-[13px] font-medium text-ink "
         >
           <Sparkles size={14} className="text-accent" aria-hidden="true" />
           {roundDays
@@ -143,14 +143,14 @@ export function RelationshipHero({ partner }: { partner: DashboardPartner }) {
       <div className="mt-7 flex flex-wrap gap-2">
         <Link
           to={`/partners/${partner.partnerId}`}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-surface/80 px-4 text-[13.5px] font-medium text-ink shadow-card backdrop-blur transition-colors hover:bg-surface"
+          className="inline-flex h-10 items-center gap-1.5 rounded-[9px] border border-border-strong bg-surface px-4 text-[13.5px] font-medium text-ink  transition-colors hover:bg-surface"
         >
           <Heart size={15} aria-hidden="true" />
           {t('dashboard.viewRelationship')}
         </Link>
         <Link
           to={`/partners/${partner.partnerId}/timeline`}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium text-hero-ink/80 transition-colors hover:bg-surface/50"
+          className="inline-flex h-10 items-center gap-1.5 rounded-[9px] px-4 text-[13.5px] font-medium text-ink-2 transition-colors hover:bg-surface/50"
         >
           <Milestone size={15} aria-hidden="true" />
           {t('partner.detail.timeline')}
@@ -172,7 +172,7 @@ export function TodayWidget({ partner }: { partner: DashboardPartner }) {
   return (
     <Widget title={t('common.today')} icon={<SmilePlus size={15} />} className="h-full">
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-[16px] bg-surface-2 p-3">
+        <div className="rounded-[10px] bg-surface-2 p-3">
           <p className="text-[12px] text-ink-3">{t('ui.you')}</p>
           {mine ? (
             <p className="mt-1.5 flex items-center gap-1.5 text-[14px] font-medium text-ink">
@@ -183,7 +183,7 @@ export function TodayWidget({ partner }: { partner: DashboardPartner }) {
             <p className="mt-1.5 text-[13px] text-ink-3">{t('dashboard.noCheckInYet')}</p>
           )}
         </div>
-        <div className="rounded-[16px] bg-surface-2 p-3">
+        <div className="rounded-[10px] bg-surface-2 p-3">
           <p className="truncate text-[12px] text-ink-3">{name}</p>
           {theirs ? (
             <p className="mt-1.5 flex items-center gap-1.5 text-[14px] font-medium text-ink">
@@ -207,7 +207,7 @@ export function TodayWidget({ partner }: { partner: DashboardPartner }) {
       )}
       <Link
         to={`/check-in?partner=${partner.partnerId}`}
-        className={`mt-4 flex h-10 items-center justify-center gap-2 rounded-full text-[13.5px] font-medium transition-colors ${
+        className={`mt-4 flex h-10 items-center justify-center gap-2 rounded-[9px] text-[13.5px] font-medium transition-colors ${
           mine ? 'border border-border-strong text-ink hover:bg-surface-2' : 'bg-accent text-on-accent hover:bg-accent-strong'
         }`}
       >
@@ -255,7 +255,7 @@ export function CycleWidget({ partner }: { partner: DashboardPartner }) {
               label={t('dashboard.cycleDay', { day: cycle.currentCycleDay })}
             >
               <span className="text-[10.5px] font-medium uppercase tracking-wider text-ink-3">{t('ui.cycle.day')}</span>
-              <span className="font-display text-[26px] font-medium leading-none text-ink">
+              <span className="font-display text-[26px] font-semibold leading-none text-ink">
                 {cycle.currentCycleDay ?? '—'}
               </span>
             </ProgressRing>
@@ -312,7 +312,7 @@ export function CycleWidget({ partner }: { partner: DashboardPartner }) {
       <button
         type="button"
         onClick={() => setLogOpen(true)}
-        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-rose-soft text-[13.5px] font-medium text-rose transition-opacity hover:opacity-85"
+        className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-[9px] bg-rose-soft text-[13.5px] font-medium text-rose transition-opacity hover:opacity-85"
       >
         <Droplet size={15} aria-hidden="true" />
         {t('dashboard.logPeriod')}
@@ -334,10 +334,6 @@ export function AdviceWidget({ partner }: { partner: DashboardPartner }) {
   const advice = partner.adviceOfTheDay
   return (
     <section className="card relative flex h-full flex-col overflow-hidden p-5">
-      <span
-        aria-hidden="true"
-        className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,var(--hero-c),transparent_70%)]"
-      />
       <h2 className="relative flex items-center gap-2 text-[13px] font-semibold text-ink">
         <Lightbulb size={15} className="text-ink-3" aria-hidden="true" />
         {t('dashboard.adviceToday')}
@@ -374,7 +370,7 @@ export function UpcomingWidget({ events }: { events: UpcomingEvent[] }) {
           <p className="text-[13.5px] text-ink-3">{t('ui.panel.nothingUpcoming')}</p>
           <Link
             to="/calendar?new=plan"
-            className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-lavender-soft px-3.5 text-[13px] font-medium text-lavender"
+            className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-[9px] bg-lavender-soft px-3.5 text-[13px] font-medium text-lavender"
           >
             <CalendarPlus size={14} aria-hidden="true" />
             {t('agenda.schedulePlan')}
@@ -397,7 +393,7 @@ export function QuickActionsWidget({ partner }: { partner: DashboardPartner | un
           <Link
             key={to}
             to={to}
-            className="group flex min-h-[92px] flex-col justify-between rounded-[16px] border border-border p-3 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-surface-2"
+            className="group flex min-h-[92px] flex-col justify-between rounded-[10px] border border-border p-3 transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-surface-2"
           >
             <span className={`flex h-9 w-9 items-center justify-center rounded-[11px] ${tone}`}>
               <Icon size={17} aria-hidden="true" />
@@ -439,9 +435,9 @@ export function StatsWidget() {
       className="h-full"
     >
       <div className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-[16px] bg-surface-2 p-3">
+        <div className="rounded-[10px] bg-surface-2 p-3">
           <p className="text-[11.5px] text-ink-3">{t('dashboard.kpi.level')}</p>
-          <p className="mt-1 font-display text-[26px] font-medium leading-none text-ink">
+          <p className="mt-1 font-display text-[26px] font-semibold leading-none text-ink">
             {xp ? <AnimatedNumber value={xp.level} /> : '—'}
           </p>
           {xp && (
@@ -455,15 +451,15 @@ export function StatsWidget() {
             </div>
           )}
         </div>
-        <div className="rounded-[16px] bg-surface-2 p-3">
+        <div className="rounded-[10px] bg-surface-2 p-3">
           <p className="truncate text-[11.5px] text-ink-3">{t('dashboard.kpi.encountersMonth')}</p>
-          <p className="mt-1 font-display text-[26px] font-medium leading-none text-ink">
+          <p className="mt-1 font-display text-[26px] font-semibold leading-none text-ink">
             {encounters ? <AnimatedNumber value={encounters.length} /> : '—'}
           </p>
         </div>
-        <div className="rounded-[16px] bg-surface-2 p-3">
+        <div className="rounded-[10px] bg-surface-2 p-3">
           <p className="truncate text-[11.5px] text-ink-3">{t('dashboard.kpi.partners')}</p>
-          <p className="mt-1 font-display text-[26px] font-medium leading-none text-ink">
+          <p className="mt-1 font-display text-[26px] font-semibold leading-none text-ink">
             {stats ? <AnimatedNumber value={stats.activeRelationships} /> : '—'}
           </p>
         </div>
@@ -492,7 +488,7 @@ export function StatsWidget() {
             ariaLabel={t(`trends.${metric}`)}
           />
         ) : (
-          <p className="rounded-[16px] bg-surface-2 px-4 py-6 text-center text-[13px] text-ink-3">
+          <p className="rounded-[10px] bg-surface-2 px-4 py-6 text-center text-[13px] text-ink-3">
             {t('ui.stats.noTrend')}
           </p>
         )}
@@ -594,14 +590,14 @@ export function PartnerSwitcher({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(p.partnerId)}
-            className={`relative flex h-11 shrink-0 items-center gap-2 rounded-full border pl-1.5 pr-4 text-[13.5px] font-medium transition-colors ${
+            className={`relative flex h-11 shrink-0 items-center gap-2 rounded-[9px] border pl-1.5 pr-4 text-[13.5px] font-medium transition-colors ${
               active ? 'border-transparent text-ink' : 'border-border text-ink-2 hover:bg-surface-2'
             }`}
           >
             {active && (
               <motion.span
                 layoutId="partner-switch"
-                className="absolute inset-0 rounded-full border border-border bg-surface shadow-raised"
+                className="absolute inset-0 rounded-[9px] border border-border bg-surface shadow-raised"
                 transition={{ type: 'spring', stiffness: 480, damping: 38 }}
               />
             )}

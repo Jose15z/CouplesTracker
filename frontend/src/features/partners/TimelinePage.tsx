@@ -146,7 +146,7 @@ export function TimelinePage() {
         <div className="max-w-3xl space-y-8">
           {[...byYear.entries()].map(([year, items]) => (
             <section key={year} aria-label={String(year)}>
-              <p className="mb-4 font-display text-[28px] font-medium leading-none text-ink-3">{year}</p>
+              <p className="mb-4 font-display text-[28px] font-semibold leading-none text-ink-3">{year}</p>
               <ol className="relative space-y-4 border-l-2 border-dashed border-border-strong pl-7 md:pl-9">
                 {items!.map((milestone, i) => {
                   const Icon = MILESTONE_ICON[milestone.type]
@@ -169,7 +169,7 @@ export function TimelinePage() {
                           <p className="text-[12.5px] font-medium text-ink-3">
                             {formatDate(milestone.date)} · {t(`milestoneType.${milestone.type}`)}
                           </p>
-                          <h3 className="mt-1 font-display text-[19px] font-medium leading-snug text-ink">
+                          <h3 className="mt-1 font-display text-[19px] font-semibold leading-snug text-ink">
                             {milestone.title}
                           </h3>
                           {milestone.description && (
@@ -180,7 +180,7 @@ export function TimelinePage() {
                           type="button"
                           onClick={() => setDeleteId(milestone.id)}
                           aria-label={`${t('common.delete')}: ${milestone.title}`}
-                          className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
+                          className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-ink-3 transition-colors hover:bg-danger-soft hover:text-danger"
                         >
                           <Trash2 size={15} />
                         </button>

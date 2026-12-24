@@ -201,7 +201,7 @@ export function CheckInPage() {
               role="tab"
               aria-selected={partnerId === o.id}
               onClick={() => setPartnerId(o.id)}
-              className={`h-10 shrink-0 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+              className={`h-10 shrink-0 rounded-[9px] border px-4 text-[13.5px] font-medium transition-colors ${
                 partnerId === o.id
                   ? 'border-transparent bg-ink text-bg'
                   : 'border-border text-ink-2 hover:bg-surface-2'
@@ -216,7 +216,7 @@ export function CheckInPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
         {/* My check-in */}
         <section className="card p-5 md:p-6">
-          <h2 className="font-display text-[21px] font-medium tracking-tight text-ink">{t('checkin.howAreYou')}</h2>
+          <h2 className="font-display text-[21px] font-semibold tracking-tight text-ink">{t('checkin.howAreYou')}</h2>
           {alreadyCheckedInToday && (
             <p className="mt-1 text-[13px] text-ink-3">{t('checkin.alreadyToday')}</p>
           )}
@@ -228,7 +228,7 @@ export function CheckInPage() {
                 whileTap={{ scale: 0.94 }}
                 onClick={() => setMood(m)}
                 aria-pressed={mood === m}
-                className={`flex min-h-[78px] flex-col items-center justify-center gap-1 rounded-[16px] border px-1 py-2.5 transition-colors ${
+                className={`flex min-h-[78px] flex-col items-center justify-center gap-1 rounded-[10px] border px-1 py-2.5 transition-colors ${
                   mood === m
                     ? 'border-accent bg-accent-soft shadow-[0_0_0_3px_var(--ring)]'
                     : 'border-border bg-surface hover:bg-surface-2'
@@ -278,7 +278,7 @@ export function CheckInPage() {
           {/* How do I perceive my partner */}
           {partner && (
             <section className="card p-5 md:p-6">
-              <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">
+              <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">
                 {t('checkin.howDoYouSeeHer', { name: partnerName })}
               </h2>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">{t('checkin.observationDisclaimer')}</p>
@@ -289,7 +289,7 @@ export function CheckInPage() {
                     key={type}
                     onClick={() => setObservation(observation === type ? null : type)}
                     aria-pressed={observation === type}
-                    className={`flex h-10 items-center gap-1.5 rounded-full border pl-2.5 pr-3.5 text-[13px] font-medium transition-colors ${
+                    className={`flex h-10 items-center gap-1.5 rounded-[9px] border pl-2.5 pr-3.5 text-[13px] font-medium transition-colors ${
                       observation === type
                         ? 'border-plum bg-plum-soft text-plum'
                         : 'border-border text-ink-2 hover:bg-surface-2'
@@ -323,11 +323,11 @@ export function CheckInPage() {
           {/* Recent check-ins */}
           {checkIns && checkIns.length > 0 && (
             <section className="card p-5 md:p-6">
-              <h2 className="font-display text-[19px] font-medium tracking-tight text-ink">{t('checkin.yourRecent')}</h2>
+              <h2 className="font-display text-[19px] font-semibold tracking-tight text-ink">{t('checkin.yourRecent')}</h2>
               <ul className="mt-3 space-y-1">
                 {checkIns.slice(0, 10).map((checkIn) => (
                   <li key={checkIn.id} className="flex items-center gap-3 py-2 text-[13.5px]">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[18px]" aria-hidden="true">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-surface-2 text-[18px]" aria-hidden="true">
                       {moodEmoji[checkIn.mood]}
                     </span>
                     <span className="min-w-0 flex-1">

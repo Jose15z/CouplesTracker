@@ -182,7 +182,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
               type="button"
               onClick={() => set('avatarEmoji', emoji)}
               aria-pressed={form.avatarEmoji === emoji}
-              className={`flex h-11 w-11 items-center justify-center rounded-full text-[20px] hover:bg-surface-2 ${
+              className={`flex h-11 w-11 items-center justify-center rounded-[9px] text-[20px] hover:bg-surface-2 ${
                 form.avatarEmoji === emoji ? 'bg-accent-soft' : ''
               }`}
             >
@@ -259,7 +259,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
           </>
         )}
 
-        <fieldset className="rounded-[16px] border border-border p-4">
+        <fieldset className="rounded-[10px] border border-border p-4">
           <legend className="px-1 text-[12px] font-medium text-ink-2">
             {t('partner.xpFields')}
           </legend>
@@ -300,7 +300,7 @@ export function PartnerFormSheet({ open, onClose, partner }: PartnerFormSheetPro
         </Field>
 
         {!editing && (
-          <label className="flex cursor-pointer items-start gap-3 rounded-[16px] border border-border bg-surface-2 p-4">
+          <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-border bg-surface-2 p-4">
             <input
               type="checkbox"
               checked={form.consentConfirmed}

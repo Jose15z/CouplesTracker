@@ -97,7 +97,7 @@ export function LeaderboardPage() {
                 ? `${t('leaderboard.yourPosition')}: #${me.rank}`
                 : t('leaderboard.notParticipating')}
             </span>
-            <span className="rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent">
+            <span className="rounded-[9px] bg-accent-soft px-3 py-1 font-semibold text-accent">
               {t('leaderboard.score', { count: me.score })}
             </span>
           </p>
@@ -128,7 +128,7 @@ export function LeaderboardPage() {
                   transition={{ delay: entry.rank === 1 ? 0.25 : entry.rank === 2 ? 0.1 : 0.4, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {entry.rank === 1 && <Crown size={22} className="mb-1 text-[#c9952e]" aria-hidden="true" />}
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-[22px] shadow-raised" aria-hidden="true">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-[9px] bg-surface text-[22px] shadow-raised" aria-hidden="true">
                     {entry.avatarEmoji ?? <span className="font-display text-[18px] text-accent">{entry.alias.charAt(0).toUpperCase()}</span>}
                   </span>
                   <p className="mt-2 w-full truncate text-[13.5px] font-semibold">{entry.alias}</p>
@@ -138,7 +138,7 @@ export function LeaderboardPage() {
                       <Medal size={13} aria-hidden="true" />
                       {entry.rank}
                     </span>
-                    <span className="mt-1 font-display text-[24px] font-medium leading-none tabular-nums">{entry.score}</span>
+                    <span className="mt-1 font-display text-[24px] font-semibold leading-none tabular-nums">{entry.score}</span>
                   </div>
                 </motion.div>
               )
